@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>走進小島</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#bce2ee">
+<meta property="og:title" content="走進小島"><meta property="og:description" content="用人的視角，走一趟環評現場。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jatt-nova.github.io/island/"><meta property="og:image" content="https://jatt-nova.github.io/island/cover.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--blue:#234f7d;--deep:#17385b;--cream:#fdf3df;--orange:#d9601f;--sky:#bce2ee;
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;color-scheme:light}
+body{position:fixed;inset:0;background:var(--sky);color:var(--deep);font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+[hidden]{display:none!important}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(9vh + var(--t)) 24px calc(30px + var(--b));pointer-events:none;transition:opacity .5s}
+#start.off{opacity:0}
+h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spacing:.02em;color:var(--blue);text-shadow:0 2px 0 var(--cream)}
+#start p{max-width:21em;margin:8px 0 auto;color:var(--deep);font-weight:700;font-size:18px}
+#go{position:relative;overflow:hidden;pointer-events:auto;min-width:230px;height:60px;padding:0 34px;border-radius:14px;background:var(--orange);color:#fff;font-weight:900;font-size:21px;box-shadow:0 5px 0 #97400f}
+#go:active{transform:translateY(3px);box-shadow:0 2px 0 #97400f}
+#go:disabled{background:var(--deep);box-shadow:none;cursor:default;font-size:16px;font-weight:700}
+#bar{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue)}#go span{position:relative}
+#start small{margin-top:16px;font-size:13px;font-weight:700;color:var(--deep)}
+#top{position:absolute;top:calc(10px + var(--t));left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:0 calc(12px + var(--r)) 6px calc(12px + var(--l));scrollbar-width:none}
+#top::-webkit-scrollbar{display:none}
+#top button{flex:none;height:44px;padding:0 15px;border-radius:11px;background:var(--blue);color:var(--cream);font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--deep)}
+#top button.on{background:var(--cream);color:var(--deep)}
+#top #tour{background:var(--orange);color:#fff;box-shadow:0 3px 0 #97400f}#top #tour.on{background:#fff;color:#97400f}
+@media(min-width:760px){#top{justify-content:center}}
+#card{position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translate(-50%,0);width:min(430px,calc(100% - 24px));background:var(--cream);border-radius:14px;padding:14px 48px 15px 18px;box-shadow:0 5px 0 #cdb68d,0 12px 30px rgba(23,56,91,.25);transition:transform .35s,opacity .35s;z-index:3}
+#card.off{transform:translate(-50%,130%);opacity:0;pointer-events:none}
+@media(pointer:coarse){#card{bottom:auto;top:calc(68px + var(--t))}#card.off{transform:translate(-50%,-60%)}}
+@media(pointer:coarse) and (orientation:landscape){#card{left:auto;right:calc(12px + var(--r));width:300px;transform:none}#card.off{transform:translate(0,-60%)}#tip{bottom:calc(24px + var(--b))}#start{padding-top:calc(16px + var(--t));padding-bottom:calc(14px + var(--b))}h1{font-size:52px}#go{height:52px}}
+#card h2{font-size:20px;font-weight:900;line-height:1.3;color:var(--blue)}
+#card p{font-size:16px;line-height:1.6;margin-top:3px}
+#card button{position:absolute;right:4px;top:4px;width:44px;height:44px;background:none;font-size:24px;line-height:1}
+#card.end{text-align:center;padding:16px 18px}#card.end h2{font-size:34px}
+#stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(253,243,223,.28);border:3px solid rgba(253,243,223,.85);pointer-events:none;z-index:2;transition:opacity .3s}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--cream);box-shadow:0 3px 0 rgba(23,56,91,.35)}
+#stick.hide{opacity:0}
+#stick b,.say{color:var(--cream);font-weight:700;text-shadow:0 0 4px rgba(23,56,91,.9),0 1px 2px rgba(23,56,91,.75)}
+#stick b{position:absolute;left:0;right:0;text-align:center;font-size:15px;line-height:20px;opacity:.85}
+#stick b:nth-of-type(1){top:6px}#stick b:nth-of-type(2){bottom:6px}#stick b:nth-of-type(3),#stick b:nth-of-type(4){top:49px;right:auto;width:20px;left:9px}#stick b:nth-of-type(4){left:auto;right:9px}
+.say{position:absolute;pointer-events:none;opacity:.85;font-size:15px;line-height:22px;text-align:center;transition:opacity .8s;z-index:1}.say.off,.tour .say{opacity:0}
+#turn{right:calc(18px + var(--r));bottom:85px}#turn span{display:block}
+#tap{left:50%;bottom:216px;transform:translateX(-50%);white-space:nowrap}
+#keys{left:calc(24px + var(--l));bottom:28px;display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+#keys kbd{font:inherit;font-size:13px;line-height:17px;padding:4px 0;border:2px solid rgba(253,243,223,.75);border-radius:9px;background:rgba(253,243,223,.2)}#keys kbd:first-child{grid-column:2}#keys kbd:nth-child(2){grid-column:1}
+@media(orientation:landscape){#tap{bottom:64px}}@media(pointer:fine){#tap{bottom:auto;top:62%}#turn{bottom:34px}}
+#tip{position:absolute;left:50%;bottom:calc(190px + var(--b));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--deep);color:var(--cream);font-weight:700;font-size:15px;border-radius:11px;padding:9px 16px;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .5s}
+#tip.off{opacity:0}
+#fps{position:absolute;right:8px;bottom:calc(6px + var(--b));font:500 13px/1.4 ui-monospace,monospace;background:rgba(23,56,91,.8);color:#fff;padding:3px 8px;border-radius:6px;white-space:pre;z-index:4;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="小島 3D 場景"></canvas>
+<div id="top" hidden></div>
+<div id="stick" class="hide"><i></i><b>前</b><b>後</b><b>左</b><b>右</b></div>
+<div id="keys" class="say off"><kbd>W<br>前</kbd><kbd>A<br>左</kbd><kbd>S<br>後</kbd><kbd>D<br>右</kbd></div>
+<div id="turn" class="say off"><span>↑</span><span>← 滑動轉頭 →</span><span>↓</span></div>
+<div id="tap" class="say off">點地面，就會走過去</div>
+<div id="tip" class="off"></div>
+<div id="card" class="off" role="status"><h2></h2><p></p><button id="close" aria-label="關閉說明">×</button></div>
+<div id="start">
+ <h1>走進小島</h1>
+ <p>用人的視角，走一趟環評現場。</p>
+ <button id="go" disabled><i id="bar"></i><span id="msg">載入中</span></button>
+ <small>紙雕示意場景，不代表實際案場</small>
+</div>
+<div id="fps" hidden></div>
+<script>
+// 字型另外抓，網路慢也不擋畫面；程式抓不到就給「再試一次」
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap';document.head.append(l)}
+function again(t){const b=document.getElementById('go');document.getElementById('msg').textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=()=>{b.disabled=true;document.getElementById('msg').textContent='重新載入中';location.reload()};window.FAILED=true}
+</script>
+<script src="lib.min.js?a139594b" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="walk.js?a139594b" onerror="again('網路斷了，按這裡再試一次')"></script>
+</body>
+</html>
