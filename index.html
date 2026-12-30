@@ -85,7 +85,7 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 function again(t){const b=document.getElementById('go'),m=document.getElementById('msg');m.textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=async()=>{b.disabled=true;m.textContent='重新載入中';const a=new AbortController(),w=setTimeout(()=>a.abort(),8000);try{const r=await fetch('walk.js?'+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;clearTimeout(w);location.reload()}catch(e){clearTimeout(w);again('還是連不上，等一下再按')}};window.FAILED=true}
 </script>
 <script src="lib.min.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="walk.js?72c3b911" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="portal.js?72c3b911"></script>
+<script src="walk.js?96ae7fdd" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="portal.js?96ae7fdd"></script>
 </body>
 </html>

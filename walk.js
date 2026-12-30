@@ -10,7 +10,7 @@ const at=(x,y,z=-.15)=>new V3((x+1.45)*U,(z+.15)*U,-(y+3.35)*U);
 const STOPS=[
  {k:'河邊採水',stand:[-9.55,-2.35],look:[-7.0,-2.9,.42],sign:[-9.7,-3.0,.62],c:'#234f7d',t:'採樣員在河邊取水，送實驗室分析。先知道河水現在的狀況，再用模式推估開發後會增加多少。'},
  {k:'煙囪擴散',stand:[5.2,-6.7],look:[5.9,-1.0,1.55],sign:[3.6,-3.05,.62],c:'#d9601f',t:'藍線畫的是計畫中的工廠。用擴散模式推估煙囪排出的污染物飄到哪裡、落到地面剩多少。'},
- {k:'路旁量噪音',stand:[-1.3, -1.55],look:[-.72,-.8,.35],sign:[-2.05,-.5,.62],c:'#234f7d',t:'噪音計架在住家旁，記錄車子經過的聲音。現場量到的數字，用來檢查模式算得準不準。'},
+ {k:'路旁量噪音',stand:[-1.4,-1.95],look:[-.68,-.8,.5],sign:[-2.05,-.5,.62],c:'#234f7d',t:'噪音計架在住家旁，記錄車子經過的聲音。現場量到的數字，用來檢查模式算得準不準。'},
  {k:'鐵路噪音',stand:[-1.35,0],look:[-4.0,2.0,1.35],sign:[-.55,1.0,.62],c:'#234f7d',t:'高架的藍線是計畫中的鐵路。還沒通車，就先用模式算出列車經過時，住家會聽到幾分貝。'},
  {k:'傳送門',stand:[-1.19, -3.05],look:[-1.19,-2.78,.4],sign:[-1.19, -2.78, 1.02],c:'#d9601f',t:'走進去，先到台灣全圖，再選縣市和案子。'},
 ];
@@ -161,7 +161,9 @@ function goto_(s,i,fast){const e=at(...s.stand),l=at(...s.look);card(null);auto=
 function stop(){auto=null;tour=-1;wait=0;mark()}
 const ray=new T.Raycaster();
 function tapTo(px,py){                                          // 點哪裡就走到哪裡（點到房子、樹就走到旁邊）
- ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},cam);ray.far=70;const h=ray.intersectObjects(solid,false)[0];if(!h)return;
+ ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},cam);ray.far=70;const h=ray.intersectObjects(solid,false)[0],P=window.PORTAL;
+ if(P){const c=at(P.x,P.y),a=new V3(c.x,.9,c.z),b=new V3(c.x,2.1,c.z);c.y=1.4;if(ray.ray.distanceSqToSegment(a,b)<1.7&&(!h||h.distance>ray.ray.origin.distanceTo(c)-1)){$('tap').classList.add('off');tour=-1;wait=0;goto_(STOPS[4],4,true);return}}   // 點到傳送門就走進去
+ if(!h)return;
  const b=near(h.point.x,h.point.z);if(Math.hypot(b[0]-h.point.x,b[1]-h.point.z)>6||Math.hypot(b[0]-me.x,b[1]-me.z)<.5)return;
  $('tap').classList.add('off');stop();card(null);const path=route([me.x,me.z],b),q=path[path.length-1],o=path[path.length-2]||[me.x,me.z],l=Math.hypot(q[0]-o[0],q[1]-o[1])||1;
  auto={i:-1,s:{k:''},tap:true,path,k:1,look:new V3(q[0]+(q[0]-o[0])/l*9,0,q[1]+(q[1]-o[1])/l*9),v:3.8,sp:0};ring.position.set(q[0],(high(...q)??0)+.05,q[1]);mark()}
