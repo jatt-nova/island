@@ -10,9 +10,9 @@ const at=(x,y,z=-.15)=>new V3((x+1.45)*U,(z+.15)*U,-(y+3.35)*U);
 const STOPS=[
  {k:'河邊採水',stand:[-9.55,-2.35],look:[-7.0,-2.9,.42],sign:[-9.7,-3.0,.62],c:'#234f7d',t:'採樣員在河邊取水，送實驗室分析。先知道河水現在的狀況，再用模式推估開發後會增加多少。'},
  {k:'煙囪擴散',stand:[5.2,-6.7],look:[5.9,-1.0,1.55],sign:[3.6,-3.05,.62],c:'#d9601f',t:'藍線畫的是計畫中的工廠。用擴散模式推估煙囪排出的污染物飄到哪裡、落到地面剩多少。'},
- {k:'路旁量噪音',stand:[-1.4,-2.3],look:[-.72,-.8,.35],sign:[-2.05,-.5,.62],c:'#234f7d',t:'噪音計架在住家旁，記錄車子經過的聲音。現場量到的數字，用來檢查模式算得準不準。'},
- {k:'鐵路噪音',stand:[-1.35,0],look:[-4.0,2.0,1.35],sign:[-2.65,.8,.62],c:'#234f7d',t:'高架的藍線是計畫中的鐵路。還沒通車，就先用模式算出列車經過時，住家會聽到幾分貝。'},
- {k:'傳送門',stand:[-0.99, 0.77],look:[-0.72,1.09,.4],sign:[-0.72, 1.09, 1.02],c:'#d9601f',t:'走進去，先到台灣全圖，再選縣市和案子。'},
+ {k:'路旁量噪音',stand:[-1.3, -1.55],look:[-.72,-.8,.35],sign:[-2.05,-.5,.62],c:'#234f7d',t:'噪音計架在住家旁，記錄車子經過的聲音。現場量到的數字，用來檢查模式算得準不準。'},
+ {k:'鐵路噪音',stand:[-1.35,0],look:[-4.0,2.0,1.35],sign:[-.55,1.0,.62],c:'#234f7d',t:'高架的藍線是計畫中的鐵路。還沒通車，就先用模式算出列車經過時，住家會聽到幾分貝。'},
+ {k:'傳送門',stand:[-1.19, -3.05],look:[-1.19,-2.78,.4],sign:[-1.19, -2.78, 1.02],c:'#d9601f',t:'走進去，先到台灣全圖，再選縣市和案子。'},
 ];
 const END={k:'',stand:[-1.41,4.5],look:[-1.42,5.5,.40]};
 
@@ -58,7 +58,7 @@ async function load(){
  const rows=JSON.parse(txt);txt='';$('msg').textContent='正在搭場景';
  const D=await T.decoder();
  for(const o of rows){
-  if(o.name==='walk'){const b=new Uint8Array(o.w*o.h*2);D.decodeVertexBuffer(b,b.length/4,4,raw(o.data));grid={...o,d:new Int16Array(b.buffer)};{const X=1.898,Z=-11.544,s=-0.6442,k=0.7648,g=grid;for(let i=0;i<g.d.length;i++){const x=g.x0+(i%g.w+.5)*g.c-X,z=g.z0-(Math.floor(i/g.w)+.5)*g.c-Z,u=x*k-z*s,v=x*s+z*k;if(Math.abs(u)<1.72&&v>-.3&&v<.78)g.d[i]=-32768}}}
+  if(o.name==='walk'){const b=new Uint8Array(o.w*o.h*2);D.decodeVertexBuffer(b,b.length/4,4,raw(o.data));grid={...o,d:new Int16Array(b.buffer)};{const X=0.676,Z=-1.482,s=0.0000,k=1.0000,g=grid;for(let i=0;i<g.d.length;i++){const x=g.x0+(i%g.w+.5)*g.c-X,z=g.z0-(Math.floor(i/g.w)+.5)*g.c-Z,u=x*k-z*s,v=x*s+z*k;if(Math.abs(u)<2.2&&v>-.3&&v<.45)g.d[i]=-32768}}}
   else if(o.name==='thanks')voiceData=raw(o.mp3).buffer;
   else if(o.name==='paper'){const im=new Image();im.src='data:image/jpeg;base64,'+o.jpg;await im.decode();const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,gl.capabilities.getMaxAnisotropy());t.needsUpdate=true;paper.value=t}
   else M[o.name]=mesh(o,D);
@@ -149,7 +149,7 @@ function route(a,b,cars){                                            // A* 找�
  const o=[p[0]];let k=0;while(k<p.length-1){let j=Math.min(p.length-1,k+90);while(j>k+1&&!clearLine(p[k],p[j],cars))j--;o.push(p[j]);k=j}return o}
 
 // ---------- 狀態與操作 ----------
-const me={x:0,z:0,y:1.55,yaw:0,pitch:0,vx:0,vz:0,step:0},EYE=1.58,start=[at(-1.45,-3.15).x,at(-1.45,-3.15).z];
+const me={x:0,z:0,y:1.55,yaw:0,pitch:0,vx:0,vz:0,step:0},EYE=1.58,start=[at(-1.19,-5.88).x,at(-1.19,-5.88).z];
 let mode='sky',fly=0,skyT=0,auto=null,tour=-1,wait=0,shown=null,bow=-9,armed=true,muted=false;
 const key={},joy={id:null,x:0,y:0,dx:0,dy:0},eye={id:null,x:0,y:0};
 const st=$('stick'),knob=st.firstChild,home=()=>{st.style.left='92px';st.style.top=(innerHeight-118)+'px';knob.style.transform=''};
@@ -242,10 +242,13 @@ function say(){if(!ac||!voice)return;wake();setTimeout(()=>{if(ac.state!=='runni
 
 // ---------- 會動的東西 ----------
 const mt=new T.Matrix4(),qi=new T.Quaternion(),va=new V3(),vb=new V3();
+const ZEB={x:-1.19,t:0,on:false};
 function live(dt,t){
+ {const y=-me.z/U-3.35,z=mode==='fly'||mode==='walk'&&Math.abs(me.x/U-1.45-ZEB.x)<.9&&y<-3.25&&y>-7;ZEB.t=z?ZEB.t+dt:0;ZEB.on=z&&ZEB.t<20}
  for(const c of cars){let gap=99;for(const o of cars)if(o!==c&&o.dir===c.dir){let d=(o.x-c.x)*c.dir;if(d<0)d+=30;gap=Math.min(gap,d*U-(o.L+c.L)/2)}
   let room=99,top=3.9;                                                  // 人在車道上（算進半個車寬）就停在前面
   if(mode==='walk'){const px=me.x/U-1.45,py=-me.z/U-3.35,off=Math.abs(py-yc(px)+.455*c.dir)*U-c.W/2,d=(px-c.x)*c.dir*U-c.L/2;if(off<.5&&d>-.6&&d<5||off<.1&&d>-c.L){c.held=(c.held||0)+dt;if(off<.1||c.held<2)room=d;else top=1.3}else c.held=0}   // 人只是站在路邊，等一下就慢慢開過去
+  if(ZEB.on){const d=(ZEB.x-1.35*c.dir-c.x)*c.dir*U-c.L/2;if(d>.45)room=Math.min(room,d)}
   if(mode==='walk'&&auto&&auto.run){const r=auto.run,d=((c.dir>0?r.x0:r.x1)-c.x)*c.dir*U-c.L/2-.6;if(d>.45)room=Math.min(room,d)}
   gap=Math.min(gap,room);c.v=mix(c.v,top*clamp((gap-1.6)/3,0,1),1-Math.exp(-dt*(room<2.5?14:3.5)));c.x+=c.dir*Math.min(c.v*dt,Math.max(0,room-.5))/U;if(c.x*c.dir>15)c.x-=30*c.dir;
   const x=clamp(c.x,-10.8,10.8),k=clamp((10.8-Math.abs(c.x))/.7,0,1)*(c.f=clamp((c.f??1)+(c.go?-dt:dt)*2.5,0,1));if(c.go&&!c.f){c.go=false;c.x=Math.min(-13,...cars.filter(o=>o!==c&&o.dir===c.dir).map(o=>o.x*o.dir-3.6))*c.dir;window.GONE=(window.GONE||0)+1}c.o.visible=k>.01;if(k>.01){c.o.position.copy(at(x,yc(x)-.455*c.dir,-.17));c.o.rotation.y=Math.atan(dy(x))+(c.dir<0?Math.PI:0);c.o.scale.setScalar(k)}}

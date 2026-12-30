@@ -1,4 +1,4 @@
-window.PORTAL={"x": -0.72, "y": 1.09, "h": 0.0, "a": -0.7, "r": 1.25, "stand": [-0.99, 0.77], "sign": [-0.72, 1.09, 1.02]};
+window.PORTAL={"x": -1.19, "y": -2.78, "h": 0.0, "a": 0.0, "s": 0.98, "r": 1.25, "stand": [-1.19, -3.05], "sign": [-1.19, -2.78, 1.02]};
 // 走進傳送門就換到地圖那一頁；按上一頁回來時重新載入，傳送門才能再走一次
 window.enterPortal=()=>{const d=document.createElement('div');d.textContent='傳送到台灣全圖';d.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#fdf3df;color:#234f7d;font:900 24px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;opacity:0;transition:opacity .4s';document.body.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.opacity=1));setTimeout(()=>location.href='map/',480)};
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -44,6 +44,8 @@ const wait=setInterval(()=>{if(!window.READY||!window.ISLE)return;clearInterval(
  const bd=(w,h,e)=>{const q=new T.Shape(),a=w/2,b=h/2;q.moveTo(-a+e,-b);q.lineTo(a-e,-b);q.quadraticCurveTo(a,-b,a,-b+e);q.lineTo(a,b-e);q.quadraticCurveTo(a,b,a-e,b);q.lineTo(-a+e,b);q.quadraticCurveTo(-a,b,-a,b-e);q.lineTo(-a,-b+e);q.quadraticCurveTo(-a,-b,-a+e,-b);return q};
  const sg=new T.Group();sg.position.set(0,2.72,.72);g.add(sg);slab(bd(1.72,.56,.12),.07,0xf8e9c8,0,1,sg);
  const k=document.createElement('canvas');k.width=640;k.height=192;const y=k.getContext('2d');y.fillStyle='#d9601f';y.fillRect(0,0,640,192);y.fillStyle='#fdf3df';y.font='900 124px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';y.textAlign='center';y.textBaseline='middle';y.fillText('傳送門',320,102);const kt=new T.CanvasTexture(k);kt.colorSpace=T.SRGBColorSpace;kt.anisotropy=4;const fc=new T.Mesh(new T.PlaneGeometry(1.6,.46),new T.MeshBasicMaterial({map:kt}));fc.position.z=.075;sg.add(fc);
- g.position.set(p.x,P.h,p.z);g.rotation.y=P.a;S.add(g);ISLE.gl.shadowMap.needsUpdate=true;
+ // 門前面的斑馬線，路面在這裡略彎，條紋跟著路心放
+ {const zb=new T.Group();for(let i=-3;i<=3;i++){const X=P.x+i*.27,y0=-4.35-.004422*X*X,o=new T.Shape(),a=.17,b=1.92;o.moveTo(-a,-b);o.lineTo(a,-b);o.lineTo(a,b);o.lineTo(-a,b);o.closePath();const m=slab(o,.025,0xfbf6ea,0,1,zb,false),q=at(X,y0,-.17);m.rotation.x=-Math.PI/2;m.position.set(q.x,q.y+.004,q.z);m.receiveShadow=true}S.add(zb)}
+ g.position.set(p.x,P.h,p.z);g.rotation.y=P.a;g.scale.setScalar(P.s||1);S.add(g);ISLE.gl.shadowMap.needsUpdate=true;
  let done=false;const f=n=>{if(done)return;requestAnimationFrame(f);const s=CAL?0:n*.001;pin.position.y=TWN.pin[1]*H+.035*Math.abs(Math.sin(s*2.1));cl.forEach((o,i)=>o.position.x=cp[i][0]+.05*Math.sin(s*(.5+i*.13)+i*2));
   const q=ISLE.path(),e=q&&q[q.length-1],pass=e&&Math.hypot(e[0]-P.x,e[1]-P.y)*U>=P.r;if(ISLE.state().mode==='walk'&&!pass&&!document.body.classList.contains('tour')&&Math.hypot(ISLE.me.x-p.x,ISLE.me.z-p.z)<P.r){done=true;parent.enterPortal()}};requestAnimationFrame(f)},120)}
