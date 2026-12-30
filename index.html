@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 #start.off{opacity:0}
 h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spacing:.02em;color:var(--blue);text-shadow:0 2px 0 var(--cream)}
 #start p{max-width:21em;margin:8px 0 auto;color:var(--deep);font-weight:700;font-size:18px}
-#go{position:relative;overflow:hidden;pointer-events:auto;min-width:230px;height:60px;padding:0 34px;border-radius:14px;background:var(--orange);color:#fff;font-weight:900;font-size:21px;box-shadow:0 5px 0 #97400f}
+#go{position:relative;flex:none;overflow:hidden;pointer-events:auto;min-width:230px;height:60px;padding:0 34px;border-radius:14px;background:var(--orange);color:#fff;font-weight:900;font-size:21px;box-shadow:0 5px 0 #97400f}
 #go:active{transform:translateY(3px);box-shadow:0 2px 0 #97400f}
 #go:disabled{background:var(--deep);box-shadow:none;cursor:default;font-size:16px;font-weight:700}
 #bar{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue)}#go span{position:relative}
@@ -34,10 +34,13 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 #top button.on{background:var(--cream);color:var(--deep)}
 #top #tour{background:var(--orange);color:#fff;box-shadow:0 3px 0 #97400f}#top #tour.on{background:#fff;color:#97400f}
 @media(min-width:760px){#top{justify-content:center}}
+@media(max-width:559px){#top{display:grid;grid-template-columns:1fr 1fr 1.22fr 1fr;gap:9px 6px;padding:0 10px 6px}#top button{padding:0;font-size:clamp(13px,3.9vw,15px);white-space:nowrap}#top #tour{grid-column:1/-1}}
 #card{position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translate(-50%,0);width:min(430px,calc(100% - 24px));background:var(--cream);border-radius:14px;padding:14px 48px 15px 18px;box-shadow:0 5px 0 #cdb68d,0 12px 30px rgba(23,56,91,.25);transition:transform .35s,opacity .35s;z-index:3}
 #card.off{transform:translate(-50%,130%);opacity:0;pointer-events:none}
 @media(pointer:coarse){#card{bottom:auto;top:calc(68px + var(--t))}#card.off{transform:translate(-50%,-60%)}}
-@media(pointer:coarse) and (orientation:landscape){#card{left:auto;right:calc(12px + var(--r));width:300px;transform:none}#card.off{transform:translate(0,-60%)}#tip{bottom:calc(24px + var(--b))}#start{padding-top:calc(16px + var(--t));padding-bottom:calc(14px + var(--b))}h1{font-size:52px}#go{height:52px}}
+@media(pointer:coarse) and (max-width:559px){#card{top:calc(121px + var(--t))}}
+@media(pointer:coarse) and (orientation:landscape){#card{left:auto;right:calc(12px + var(--r));width:300px;transform:none}#card.off{transform:translate(0,-60%)}#tip{bottom:calc(24px + var(--b))}h1{font-size:52px}#go{height:52px}}
+@media(orientation:landscape) and (max-height:519px){#start{align-items:flex-start;justify-content:center;text-align:left;padding:var(--t) 24px var(--b) calc(7vw + var(--l))}#start p{margin:8px 0 22px;font-size:17px}h1{font-size:52px}#start small{margin-top:14px}}
 #card h2{font-size:20px;font-weight:900;line-height:1.3;color:var(--blue)}
 #card p{font-size:16px;line-height:1.6;margin-top:3px}
 #card button{position:absolute;right:4px;top:4px;width:44px;height:44px;background:none;font-size:24px;line-height:1}
@@ -78,9 +81,10 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 <script>
 // 字型另外抓，網路慢也不擋畫面；程式抓不到就給「再試一次」
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap';document.head.append(l)}
-function again(t){const b=document.getElementById('go');document.getElementById('msg').textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=()=>{b.disabled=true;document.getElementById('msg').textContent='重新載入中';location.reload()};window.FAILED=true}
+// 重開之前先問問看網路通了沒，不通就留在這一頁
+function again(t){const b=document.getElementById('go'),m=document.getElementById('msg');m.textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=async()=>{b.disabled=true;m.textContent='重新載入中';const a=new AbortController(),w=setTimeout(()=>a.abort(),8000);try{const r=await fetch('walk.js?'+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;clearTimeout(w);location.reload()}catch(e){clearTimeout(w);again('還是連不上，等一下再按')}};window.FAILED=true}
 </script>
-<script src="lib.min.js?da80669b" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="walk.js?da80669b" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="lib.min.js?96c98ecf" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="walk.js?96c98ecf" onerror="again('網路斷了，按這裡再試一次')"></script>
 </body>
 </html>

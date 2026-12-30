@@ -1,6 +1,6 @@
 'use strict';
 {
-const T=LIB,$=i=>document.getElementById(i),V3=T.Vector3,U=2.6,TOTAL=1791912;   // TOTAL：island.json 的大小，算載入進度用
+const T=LIB,$=i=>document.getElementById(i),V3=T.Vector3,U=2.6,TOTAL=1791844;   // TOTAL：island.json 的大小，算載入進度用
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // 場景檔座標（1 = 2.6 公尺，y 往北）換成網頁座標（公尺，-z 往北，原點在小路口）
@@ -44,16 +44,16 @@ const MAT=paperMat(),RAIL=new T.Matrix4().set(.9992,0,.04,at(0,2.15).x,0,1,0,.15
 // ---------- 載入 ----------
 const M={};let grid,voice=null,voiceData=null;
 const raw=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-async function grab(file='island.json',total=TOTAL,show=true){                                          // 15 秒沒收到東西就放棄這次，外面會再試
- const ab=new AbortController();let wd;const feed=()=>{clearTimeout(wd);wd=setTimeout(()=>ab.abort(),15000)};feed();
- try{const r=await fetch(file+'?da80669b',{signal:ab.signal});if(!r.ok)throw Error(r.status);
+async function grab(file='island.json',total=TOTAL,show=true){                                          // 10 秒沒收到東西就放棄這次，外面會再試
+ const ab=new AbortController();let wd;const feed=()=>{clearTimeout(wd);wd=setTimeout(()=>ab.abort(),10000)};feed();
+ try{const r=await fetch(file+'?96c98ecf',{signal:ab.signal});if(!r.ok)throw Error(r.status);
   if(!(r.body&&r.body.getReader))return await r.text();
   const rd=r.body.getReader(),dec=new TextDecoder();let n=0,t='';for(;;){const{done,value}=await rd.read();if(done)break;feed();n+=value.length;t+=dec.decode(value,{stream:true});if(!show)continue;const p=Math.min(99,Math.round(n/total*100));$('msg').textContent='載入中 '+p+'%';$('bar').style.width=p+'%'}
   if(n<total)throw Error('short');return t}
  finally{clearTimeout(wd)}}
 async function load(){
  let txt='';
- for(let k=1;;k++){try{txt=await grab();break}catch(e){if(k>3)throw e;$('msg').textContent='網路不穩，重新載入中';await new Promise(r=>setTimeout(r,700*k))}}
+ for(let k=1;;k++){try{txt=await grab();break}catch(e){if(k>2)throw e;$('msg').textContent='網路不穩，重新載入中';await new Promise(r=>setTimeout(r,700*k))}}
  const rows=JSON.parse(txt);txt='';$('msg').textContent='正在搭場景';
  const D=await T.decoder();
  for(const o of rows){
@@ -137,14 +137,15 @@ const high=(x,z)=>{const i=cell(x,z);return i<0||grid.d[i]===-32768?null:grid.d[
 const mid=i=>[grid.x0+(i%grid.w+.5)*grid.c,grid.z0-(Math.floor(i/grid.w)+.5)*grid.c];
 function near(x,z){if(high(x,z)!==null)return[x,z];let b=null,bd=1e9;for(let i=0;i<grid.d.length;i++)if(grid.d[i]!==-32768){const m=mid(i),d=(m[0]-x)**2+(m[1]-z)**2;if(d<bd){bd=d;b=m}}return b}
 const road=(x,z)=>{const px=x/U-1.45,py=-z/U-3.35;return Math.abs(px)<11&&Math.abs(py-yc(px))<.97};     // 馬路盡量不走
-function clearLine(a,b){const ra=road(...a)&&road(...b);const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=0;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n);if(high(x,z)===null||!ra&&i>2&&i<n-2&&road(x,z))return false}return true}
-function route(a,b){                                             // A* 找路，再拉直
- a=near(...a);b=near(...b);const s=cell(...a),e=cell(...b),W=grid.w,R=grid.R||(grid.R=Uint8Array.from(grid.d,(_,i)=>road(...mid(i))?1:0)),g=new Float64Array(grid.d.length).fill(1e9),done=new Uint8Array(grid.d.length),from=new Int32Array(grid.d.length).fill(-1),heap=[[0,s]];g[s]=0;const ex=e%W,ey=Math.floor(e/W);
+function clearLine(a,b,cars){const ra=road(...a)&&road(...b);const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=0;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n);if(high(x,z)===null||!ra&&i>2&&i<n-2&&road(x,z)||cars&&hitCar(x,z))return false}return true}
+function route(a,b,cars){                                            // A* 找路，再拉直
+ a=near(...a);b=near(...b);const in0=cars?hitCar(...a):0,s=cell(...a),e=cell(...b),W=grid.w,R=grid.R||(grid.R=Uint8Array.from(grid.d,(_,i)=>road(...mid(i))?1:0)),g=new Float64Array(grid.d.length).fill(1e9),done=new Uint8Array(grid.d.length),from=new Int32Array(grid.d.length).fill(-1),heap=[[0,s]];g[s]=0;const ex=e%W,ey=Math.floor(e/W);
  while(heap.length){const[,i]=heap[0],l=heap.pop();if(heap.length){let k=0;heap[0]=l;for(;;){let c=2*k+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=l[0])break;heap[k]=heap[c];k=c}heap[k]=l}
   if(done[i])continue;done[i]=1;if(i===e)break;const cx=i%W,cy=Math.floor(i/W);
-  for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy,j=y*W+x;if(x<0||y<0||x>=W||y>=grid.h||grid.d[j]===-32768)continue;const n=g[i]+Math.hypot(dx,dy)*(R[j]?3:1)*(grid.d[j-1]===-32768||grid.d[j+1]===-32768||grid.d[j-W]===-32768||grid.d[j+W]===-32768?1.8:1);if(n<g[j]-1e-6){g[j]=n;from[j]=i;const f=[n+Math.hypot(x-ex,y-ey),j];let k=heap.push(f)-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=f[0])break;heap[k]=heap[u];k=u}heap[k]=f}}}
+  for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy,j=y*W+x;if(x<0||y<0||x>=W||y>=grid.h||grid.d[j]===-32768)continue;if(cars&&R[j]&&hitCar(...mid(j))>in0)continue;const n=g[i]+Math.hypot(dx,dy)*(R[j]?3:1)*(grid.d[j-1]===-32768||grid.d[j+1]===-32768||grid.d[j-W]===-32768||grid.d[j+W]===-32768?1.8:1);if(n<g[j]-1e-6){g[j]=n;from[j]=i;const f=[n+Math.hypot(x-ex,y-ey),j];let k=heap.push(f)-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=f[0])break;heap[k]=heap[u];k=u}heap[k]=f}}}
+ if(from[e]<0&&e!==s)return cars?route(a,b):[a,a];
  const p=[b];for(let i=from[e];i>=0&&i!==s;i=from[i])p.push(mid(i));p.push(a);p.reverse();
- const o=[p[0]];let k=0;while(k<p.length-1){let j=Math.min(p.length-1,k+90);while(j>k+1&&!clearLine(p[k],p[j]))j--;o.push(p[j]);k=j}return o}
+ const o=[p[0]];let k=0;while(k<p.length-1){let j=Math.min(p.length-1,k+90);while(j>k+1&&!clearLine(p[k],p[j],cars))j--;o.push(p[j]);k=j}return o}
 
 // ---------- 狀態與操作 ----------
 const me={x:0,z:0,y:1.55,yaw:0,pitch:0,vx:0,vz:0,step:0},EYE=1.58,start=[at(-1.45,-3.15).x,at(-1.45,-3.15).z];
@@ -181,27 +182,34 @@ addEventListener('keyup',e=>{const k=KEY[e.code];if(k)key[k]=0});
 addEventListener('blur',()=>{for(const k in key)if(k!=='t')key[k]=0});
 $('close').onclick=()=>{card(null);mark()};
 
-function hitCar(x,z){for(const c of cars){if(!c.o.visible)continue;const a=c.o.rotation.y,dx=x-c.o.position.x,dz=z-c.o.position.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);if(Math.abs(lx)<c.L/2+.4&&Math.abs(lz)<c.W/2+.35)return true}return false}
+function hitCar(x,z){let m=0;for(const c of cars){if(!c.o.visible)continue;const a=c.o.rotation.y,dx=x-c.o.position.x,dz=z-c.o.position.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);m=Math.max(m,Math.min(c.L/2+.4-Math.abs(lx),c.W/2+.35-Math.abs(lz)))}return m}   // 陷進車子多深，0 是沒碰到
 function move(dx,dz){
- if(auto){if(auto.stuck>1.5||hitCar(me.x,me.z)||!hitCar(me.x+dx,me.z+dz)){me.x+=dx;me.z+=dz}return}       // 自動走：路線已經避開障礙，只等車子
- const now=hitCar(me.x,me.z),ok=(x,z)=>high(x,z)!==null&&Math.abs(high(x,z)-(high(me.x,me.z)??high(x,z)))<.6&&(now||!hitCar(x,z));
+ const now=hitCar(me.x,me.z),ok=(x,z)=>high(x,z)!==null&&Math.abs(high(x,z)-(high(me.x,me.z)??high(x,z)))<.6&&hitCar(x,z)<=now;
+ if(auto){if(hitCar(me.x+dx,me.z+dz)<=now){me.x+=dx;me.z+=dz;return}       // 自動走：路線已經避開障礙，只讓車子；讓太久就貼著車邊繞過去
+  if(auto.stuck<.8&&!auto.tight)return}
  if(ok(me.x+dx,me.z+dz)){me.x+=dx;me.z+=dz;return}
  const l=Math.hypot(dx,dz);                                       // 往兩側偏一點找得到路就滑過去
  for(const a of[.4,-.4,.8,-.8,1.2,-1.2]){const c=Math.cos(a),s=Math.sin(a),x=(dx*c-dz*s)*c,z=(dx*s+dz*c)*c;if(l&&ok(me.x+x,me.z+z)){me.x+=x;me.z+=z;return}}}
 
+const look=(a,dt)=>clamp(a,-1.55*dt,1.55*dt);
+// 自動走要過馬路或走橋時：先把那一段訂下來，外面的車停在兩頭等，人等裡面的車開走才下去
+const PX=x=>x/U-1.45;
+function ahead(){const p=auto.path;let s=0,a=[me.x,me.z],run=null;if(road(...a))run={s:0,x0:PX(a[0]),x1:PX(a[0])};
+ for(let k=auto.k;k<p.length;k++){const b=p[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/.3));for(let i=1;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n),on=road(x,z);if(on&&!run)run={s:s+l*i/n,x0:PX(x),x1:PX(x)};if(run&&!on)return run;if(on){run.x0=Math.min(run.x0,PX(x));run.x1=Math.max(run.x1,PX(x))}else if(s+l*i/n>6)return null}s+=l;a=b}return run}
+const inside=r=>cars.some(c=>c.o.visible&&c.x+(c.L/2+.4)/U>r.x0&&c.x-(c.L/2+.4)/U<r.x1);
 function walk(dt,t){
  let f=(key.f?1:0)-(key.b?1:0)-joy.dy,s=(key.r?1:0)-(key.l?1:0)+joy.dx,l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
  me.yaw+=((key.tl?1:0)-(key.tr?1:0))*1.9*dt;
  let vx=0,vz=0;
  if(auto){
-  const p=auto.path;let q=p[auto.k];auto.free=Math.max(0,(auto.free||0)-dt);
+  const p=auto.path;let q=p[auto.k];auto.free=Math.max(0,(auto.free||0)-dt);const run=auto.run=ahead(),hold=run&&run.s>.15&&run.s<1.5&&(auto.held=(auto.held||0)+dt)<9&&inside(run);if(!run)auto.held=0;
   if(q){let dx=q[0]-me.x,dz=q[1]-me.z,d=Math.hypot(dx,dz);const last=auto.k===p.length-1;
-   if(d<(last?.12:.3))auto.k++;
-   else{auto.sp=mix(auto.sp,auto.v*(last?clamp(d/2.2,.25,1):1),1-Math.exp(-dt*3));vx=dx/d*auto.sp;vz=dz/d*auto.sp;const lk=last&&d<3?turn(Math.atan2(-(auto.look.x-me.x),-(auto.look.z-me.z))):Math.atan2(-dx,-dz);if(!auto.free){me.yaw+=turn(lk-me.yaw)*(1-Math.exp(-dt*2.6));me.pitch+=(0-me.pitch)*(1-Math.exp(-dt*2))}}
-   auto.stuck=(Math.hypot(me.x-(auto.px??1e9),me.z-(auto.pz??0))<.2*dt)?(auto.stuck||0)+dt:0;auto.px=me.x;auto.pz=me.z;if(auto.stuck>6){auto.path=route([me.x,me.z],p[p.length-1]);auto.k=1;auto.stuck=0}}
+   if(d<(last?.12:auto.tight?.15:.3))auto.k++;
+   else{const lk=last&&d<3?turn(Math.atan2(-(auto.look.x-me.x),-(auto.look.z-me.z))):Math.atan2(-dx,-dz),er=turn(lk-me.yaw);auto.sp=mix(auto.sp,(hold?0:auto.v)*(last?clamp(d/2.2,.25,1):1)*(auto.free?1:clamp(1.5-Math.abs(er)*.6,.25,1)),1-Math.exp(-dt*(hold?9:3)));vx=dx/d*auto.sp;vz=dz/d*auto.sp;if(!auto.free){me.yaw+=look(er*(1-Math.exp(-dt*2.6)),dt);me.pitch+=(0-me.pitch)*(1-Math.exp(-dt*2))}}
+   auto.stuck=(Math.hypot(me.x-(auto.px??1e9),me.z-(auto.pz??0))<.2*dt&&!hold)?(auto.stuck||0)+dt:0;auto.px=me.x;auto.pz=me.z;if(auto.stuck>2.5){auto.path=route([me.x,me.z],p[p.length-1],true);auto.k=1;auto.stuck=0;auto.tight=true}}
   else if(auto.tap){auto=null;mark()}
   else{const dx=auto.look.x-me.x,dz=auto.look.z-me.z,dyw=turn(Math.atan2(-dx,-dz)-me.yaw),pt=Math.atan2(auto.look.y-me.y,Math.hypot(dx,dz));
-   if(!auto.free){me.yaw+=dyw*(1-Math.exp(-dt*3));me.pitch+=(pt-me.pitch)*(1-Math.exp(-dt*3))}
+   if(!auto.free){me.yaw+=look(dyw*(1-Math.exp(-dt*3)),dt);me.pitch+=(pt-me.pitch)*(1-Math.exp(-dt*3))}
    if(!wait){wait=t;if(auto.s.k)card(auto.s);mark()}
    const hold=auto.s.k?(auto.i===3?8:6.5):4.5;
    if(tour>=0){if(t-wait>hold){wait=0;next()}}else if(t-wait>1.2){auto=null;wait=0;mark()}}
@@ -216,36 +224,40 @@ function walk(dt,t){
   if(!nr&&shown&&shown!==THANKS){card(null);mark()}walk.last=nr}
  // 三位同事鞠躬
  const c=at(-1.42,5.5),d=Math.hypot(c.x-me.x,c.z-me.z),face=(-(c.x-me.x)*Math.sin(me.yaw)-(c.z-me.z)*Math.cos(me.yaw))/d;
- if(armed&&d<3.9&&face>.7){armed=false;bow=t;card(THANKS,true);say()}
+ if(armed&&window.PEOPLE_READY&&d<3.9&&face>.7){armed=false;bow=t;card(THANKS,true);say()}
  if(!armed&&d>6.5)armed=true;
  if(shown===THANKS&&t-bow>5){card(null);mark()}
 }
 const THANKS={k:'謝謝指教'},SAY=.4;
 let ac=null;
 function sound(){try{ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();ac.decodeAudioData(voiceData.slice(0),b=>voice=b,()=>{})}catch(e){}}
-function say(){if(!ac||!voice)return;setTimeout(()=>{const s=ac.createBufferSource();s.buffer=voice;s.connect(ac.destination);s.start()},SAY*1000)}
+const wake=()=>{if(ac&&ac.state!=='running'&&ac.resume)Promise.resolve(ac.resume()).catch(()=>{})};
+addEventListener('pointerdown',wake,true);addEventListener('touchend',wake,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+function say(){if(!ac||!voice)return;wake();setTimeout(()=>{if(ac.state!=='running')return;const s=ac.createBufferSource();s.buffer=voice;s.connect(ac.destination);s.start()},SAY*1000)}
 
 // ---------- 會動的東西 ----------
 const mt=new T.Matrix4(),qi=new T.Quaternion(),va=new V3(),vb=new V3();
 function live(dt,t){
  for(const c of cars){let gap=99;for(const o of cars)if(o!==c&&o.dir===c.dir){let d=(o.x-c.x)*c.dir;if(d<0)d+=30;gap=Math.min(gap,d*U-(o.L+c.L)/2)}
-  if(mode==='walk'){const px=me.x/U-1.45,py=-me.z/U-3.35,lane=yc(px)-.455*c.dir;if(Math.abs(py-lane)<.42){const d=(px-c.x)*c.dir*U-c.L/2;if(d>-.6)gap=Math.min(gap,d)}}
-  c.v=mix(c.v,3.9*clamp((gap-1.6)/3,0,1),1-Math.exp(-dt*3.5));c.x+=c.dir*c.v*dt/U;if(c.x*c.dir>15)c.x-=30*c.dir;
+  let room=99,top=3.9;                                                  // 人在車道上（算進半個車寬）就停在前面
+  if(mode==='walk'){const px=me.x/U-1.45,py=-me.z/U-3.35,off=Math.abs(py-yc(px)+.455*c.dir)*U-c.W/2,d=(px-c.x)*c.dir*U-c.L/2;if(off<.5&&d>-.6&&d<5||off<.1&&d>-c.L){c.held=(c.held||0)+dt;if(off<.1||c.held<2)room=d;else top=1.3}else c.held=0}   // 人只是站在路邊，等一下就慢慢開過去
+  if(mode==='walk'&&auto&&auto.run){const r=auto.run,d=((c.dir>0?r.x0:r.x1)-c.x)*c.dir*U-c.L/2-.6;if(d>.45)room=Math.min(room,d)}
+  gap=Math.min(gap,room);c.v=mix(c.v,top*clamp((gap-1.6)/3,0,1),1-Math.exp(-dt*(room<2.5?14:3.5)));c.x+=c.dir*Math.min(c.v*dt,Math.max(0,room-.5))/U;if(c.x*c.dir>15)c.x-=30*c.dir;
   const x=clamp(c.x,-10.8,10.8),k=clamp((10.8-Math.abs(c.x))/.7,0,1);c.o.visible=k>.01;if(k>.01){c.o.position.copy(at(x,yc(x)-.455*c.dir,-.17));c.o.rotation.y=Math.atan(dy(x))+(c.dir<0?Math.PI:0);c.o.scale.setScalar(k)}}
  const P=15,u=t%P,x=mix(34,-41,u/5.6);train.visible=u<5.6;if(train.visible){train.matrix.copy(RAIL).multiply(mt.makeTranslation(x*U,0,0));train.matrixWorldNeedsUpdate=true}
  [[4.44,-.12,3.72],[5.33,.03,2.86]].forEach((p,j)=>{for(let i=0;i<11;i++){const a=(t/4.4+i/11)%1,r=(.09+.29*a)*Math.min(1,(1-a)*4)*Math.min(1,a*12)*U;va.copy(at(p[0]+1.9*a,p[1]+.35*a+.06*Math.sin(i*2),p[2]+a**.6));smoke.setMatrixAt(j*11+i,mt.compose(va,qi,vb.setScalar(Math.max(.001,r))))}});smoke.instanceMatrix.needsUpdate=true;
  act(t);
  ring.visible=!!(auto&&auto.tap);if(ring.visible){ring.scale.setScalar(1+.18*Math.sin(t*6));ring.material.opacity=.85}
  for(const g of signs)g.rotation.y=Math.atan2(cam.position.x-g.position.x,cam.position.z-g.position.z);
- signs.forEach((g,i)=>{const w=shown===STOPS[i]?.001:1;g.scale.setScalar(mix(g.scale.x,w,1-Math.exp(-dt*9)));g.visible=g.scale.x>.02});
+ signs.forEach((g,i)=>{const w=shown===STOPS[i]?.001:Math.max(.001,ease(clamp((Math.hypot(cam.position.x-g.position.x,cam.position.z-g.position.z)-1.7)/1.3,0,1)));g.scale.setScalar(mix(g.scale.x,w,1-Math.exp(-dt*9)));g.visible=g.scale.x>.02});
 }
 function warm(){const old=[];S.traverse(o=>{if(o.isMesh){old.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false}});
  live(0,0);S.traverse(o=>{if(o.isMesh)o.visible=true});gl.shadowMap.needsUpdate=true;cam.position.set(start[0],EYE,start[1]);cam.rotation.set(0,0,0);gl.render(S,cam);for(const[o,v,f]of old){o.visible=v;o.frustumCulled=f}
  overview(0,0);gl.render(S,cam)}
 // 開場：從空中看整座島，再降到小路口
-const sky=t=>{const a=.18*Math.sin(t*.12),tall=innerWidth<innerHeight,R=tall?150:132;return{p:new V3(6+R*Math.sin(a+.12),tall?96:84,-8+R*Math.cos(a+.12)),l:new V3(4,tall?0:22,tall?-26:-22)}};
+const sky=t=>{const a=.18*Math.sin(t*.12),tall=innerWidth<innerHeight,R=tall?150:132;return{p:new V3(6+R*Math.sin(a+.12),tall?96:84,-8+R*Math.cos(a+.12)),l:new V3(4,tall?0:22,tall?-26:-22)}},low=()=>innerWidth>innerHeight&&innerHeight<520;
 const m4=new T.Matrix4(),qa=new T.Quaternion(),qb=new T.Quaternion();
-function overview(dt,t){const s=sky(t);cam.position.copy(s.p);cam.lookAt(s.l);
+function overview(dt,t){const s=sky(t);cam.position.copy(s.p);cam.lookAt(s.l);if(low())cam.rotateOnWorldAxis(cam.up,.3);
  if(mode==='fly'){fly+=dt/3.4;const e=ease(clamp(fly,0,1)),B=new V3(start[0],EYE,start[1]),q=qa.copy(cam.quaternion);qb.setFromAxisAngle(new V3(0,1,0),0);const h=1-(1-e)**1.6;cam.position.lerpVectors(s.p,B,h);cam.position.y=mix(s.p.y,B.y,1-(1-e)**1.25);cam.quaternion.copy(q.slerp(qb,ease(clamp(e*1.1-.1,0,1))));if(fly>=1){mode='walk';me.x=start[0];me.z=start[1];me.y=EYE;me.yaw=me.pitch=0;enter()}}}
 function enter(){$('start').hidden=true;$('top').hidden=false;if(touch){home();st.classList.remove('hide')}for(const k of touch?['turn','tap']:['keys','turn','tap'])$(k).classList.remove('off');if(!touch)$('turn').children[1].textContent='← 按住滑鼠轉頭 →';if(broke)tip('剛才中斷過，這次改用輕量畫面',5000);cv.focus({preventScroll:true})}
 
