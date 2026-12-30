@@ -11,8 +11,8 @@ const STOPS=[
  {k:'河邊採水',stand:[-9.55,-2.35],look:[-7.0,-2.9,.42],sign:[-9.7,-3.0,.62],c:'#234f7d',t:'採樣員在河邊取水，送實驗室分析。先知道河水現在的狀況，再用模式推估開發後會增加多少。'},
  {k:'煙囪擴散',stand:[5.2,-6.7],look:[5.9,-1.0,1.55],sign:[3.6,-3.05,.62],c:'#d9601f',t:'藍線畫的是計畫中的工廠。用擴散模式推估煙囪排出的污染物飄到哪裡、落到地面剩多少。'},
  {k:'路旁量噪音',stand:[-1.4,-2.3],look:[-.72,-.8,.35],sign:[-2.05,-.5,.62],c:'#234f7d',t:'噪音計架在住家旁，記錄車子經過的聲音。現場量到的數字，用來檢查模式算得準不準。'},
- {k:'鐵路噪音',stand:[-1.35,0],look:[-4.0,2.0,1.35],sign:[-.55,1.0,.62],c:'#234f7d',t:'高架的藍線是計畫中的鐵路。還沒通車，就先用模式算出列車經過時，住家會聽到幾分貝。'},
- {k:'傳送門',stand:[-1.74, -1.55],look:[-2.1,-1.45,.5],sign:[-1.77,-1.33,1.02],c:'#d9601f',t:'走進去，先到台灣全圖，再選縣市和案子。'},
+ {k:'鐵路噪音',stand:[-1.35,0],look:[-4.0,2.0,1.35],sign:[-2.65,.8,.62],c:'#234f7d',t:'高架的藍線是計畫中的鐵路。還沒通車，就先用模式算出列車經過時，住家會聽到幾分貝。'},
+ {k:'傳送門',stand:[-0.99, 0.77],look:[-0.72,1.09,.4],sign:[-0.72, 1.09, 1.02],c:'#d9601f',t:'走進去，先到台灣全圖，再選縣市和案子。'},
 ];
 const END={k:'',stand:[-1.41,4.5],look:[-1.42,5.5,.40]};
 
@@ -58,7 +58,7 @@ async function load(){
  const rows=JSON.parse(txt);txt='';$('msg').textContent='正在搭場景';
  const D=await T.decoder();
  for(const o of rows){
-  if(o.name==='walk'){const b=new Uint8Array(o.w*o.h*2);D.decodeVertexBuffer(b,b.length/4,4,raw(o.data));grid={...o,d:new Int16Array(b.buffer)}}
+  if(o.name==='walk'){const b=new Uint8Array(o.w*o.h*2);D.decodeVertexBuffer(b,b.length/4,4,raw(o.data));grid={...o,d:new Int16Array(b.buffer)};{const X=1.898,Z=-11.544,s=-0.6442,k=0.7648,g=grid;for(let i=0;i<g.d.length;i++){const x=g.x0+(i%g.w+.5)*g.c-X,z=g.z0-(Math.floor(i/g.w)+.5)*g.c-Z,u=x*k-z*s,v=x*s+z*k;if(Math.abs(u)<1.72&&v>-.3&&v<.78)g.d[i]=-32768}}}
   else if(o.name==='thanks')voiceData=raw(o.mp3).buffer;
   else if(o.name==='paper'){const im=new Image();im.src='data:image/jpeg;base64,'+o.jpg;await im.decode();const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,gl.capabilities.getMaxAnisotropy());t.needsUpdate=true;paper.value=t}
   else M[o.name]=mesh(o,D);
