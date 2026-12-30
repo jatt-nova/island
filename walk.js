@@ -46,7 +46,7 @@ const M={};let grid,voice=null,voiceData=null;
 const raw=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 async function grab(file='island.json',total=TOTAL,show=true){                                          // 15 秒沒收到東西就放棄這次，外面會再試
  const ab=new AbortController();let wd;const feed=()=>{clearTimeout(wd);wd=setTimeout(()=>ab.abort(),15000)};feed();
- try{const r=await fetch(file+'?a139594b',{signal:ab.signal});if(!r.ok)throw Error(r.status);
+ try{const r=await fetch(file+'?da80669b',{signal:ab.signal});if(!r.ok)throw Error(r.status);
   if(!(r.body&&r.body.getReader))return await r.text();
   const rd=r.body.getReader(),dec=new TextDecoder();let n=0,t='';for(;;){const{done,value}=await rd.read();if(done)break;feed();n+=value.length;t+=dec.decode(value,{stream:true});if(!show)continue;const p=Math.min(99,Math.round(n/total*100));$('msg').textContent='載入中 '+p+'%';$('bar').style.width=p+'%'}
   if(n<total)throw Error('short');return t}
@@ -139,9 +139,9 @@ function near(x,z){if(high(x,z)!==null)return[x,z];let b=null,bd=1e9;for(let i=0
 const road=(x,z)=>{const px=x/U-1.45,py=-z/U-3.35;return Math.abs(px)<11&&Math.abs(py-yc(px))<.97};     // 馬路盡量不走
 function clearLine(a,b){const ra=road(...a)&&road(...b);const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=0;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n);if(high(x,z)===null||!ra&&i>2&&i<n-2&&road(x,z))return false}return true}
 function route(a,b){                                             // A* 找路，再拉直
- a=near(...a);b=near(...b);const s=cell(...a),e=cell(...b),W=grid.w,R=grid.R||(grid.R=Uint8Array.from(grid.d,(_,i)=>road(...mid(i))?1:0)),g=new Float32Array(grid.d.length).fill(1e9),from=new Int32Array(grid.d.length).fill(-1),heap=[[0,s]];g[s]=0;const ex=e%W,ey=Math.floor(e/W);
+ a=near(...a);b=near(...b);const s=cell(...a),e=cell(...b),W=grid.w,R=grid.R||(grid.R=Uint8Array.from(grid.d,(_,i)=>road(...mid(i))?1:0)),g=new Float64Array(grid.d.length).fill(1e9),done=new Uint8Array(grid.d.length),from=new Int32Array(grid.d.length).fill(-1),heap=[[0,s]];g[s]=0;const ex=e%W,ey=Math.floor(e/W);
  while(heap.length){const[,i]=heap[0],l=heap.pop();if(heap.length){let k=0;heap[0]=l;for(;;){let c=2*k+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=l[0])break;heap[k]=heap[c];k=c}heap[k]=l}
-  if(i===e)break;const cx=i%W,cy=Math.floor(i/W);
+  if(done[i])continue;done[i]=1;if(i===e)break;const cx=i%W,cy=Math.floor(i/W);
   for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy,j=y*W+x;if(x<0||y<0||x>=W||y>=grid.h||grid.d[j]===-32768)continue;const n=g[i]+Math.hypot(dx,dy)*(R[j]?3:1)*(grid.d[j-1]===-32768||grid.d[j+1]===-32768||grid.d[j-W]===-32768||grid.d[j+W]===-32768?1.8:1);if(n<g[j]-1e-6){g[j]=n;from[j]=i;const f=[n+Math.hypot(x-ex,y-ey),j];let k=heap.push(f)-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=f[0])break;heap[k]=heap[u];k=u}heap[k]=f}}}
  const p=[b];for(let i=from[e];i>=0&&i!==s;i=from[i])p.push(mid(i));p.push(a);p.reverse();
  const o=[p[0]];let k=0;while(k<p.length-1){let j=Math.min(p.length-1,k+90);while(j>k+1&&!clearLine(p[k],p[j]))j--;o.push(p[j]);k=j}return o}
