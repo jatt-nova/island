@@ -46,7 +46,7 @@ const M={};let grid,voice=null,voiceData=null;
 const raw=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 async function grab(file='island.json',total=TOTAL,show=true){                                          // 10 秒沒收到東西就放棄這次，外面會再試
  const ab=new AbortController();let wd;const feed=()=>{clearTimeout(wd);wd=setTimeout(()=>ab.abort(),10000)};feed();
- try{const r=await fetch(file+'?96c98ecf',{signal:ab.signal});if(!r.ok)throw Error(r.status);
+ try{const r=await fetch(file+'?f76a6723',{signal:ab.signal});if(!r.ok)throw Error(r.status);
   if(!(r.body&&r.body.getReader))return await r.text();
   const rd=r.body.getReader(),dec=new TextDecoder();let n=0,t='';for(;;){const{done,value}=await rd.read();if(done)break;feed();n+=value.length;t+=dec.decode(value,{stream:true});if(!show)continue;const p=Math.min(99,Math.round(n/total*100));$('msg').textContent='載入中 '+p+'%';$('bar').style.width=p+'%'}
   if(n<total)throw Error('short');return t}
@@ -137,12 +137,12 @@ const high=(x,z)=>{const i=cell(x,z);return i<0||grid.d[i]===-32768?null:grid.d[
 const mid=i=>[grid.x0+(i%grid.w+.5)*grid.c,grid.z0-(Math.floor(i/grid.w)+.5)*grid.c];
 function near(x,z){if(high(x,z)!==null)return[x,z];let b=null,bd=1e9;for(let i=0;i<grid.d.length;i++)if(grid.d[i]!==-32768){const m=mid(i),d=(m[0]-x)**2+(m[1]-z)**2;if(d<bd){bd=d;b=m}}return b}
 const road=(x,z)=>{const px=x/U-1.45,py=-z/U-3.35;return Math.abs(px)<11&&Math.abs(py-yc(px))<.97};     // 馬路盡量不走
-function clearLine(a,b,cars){const ra=road(...a)&&road(...b);const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=0;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n);if(high(x,z)===null||!ra&&i>2&&i<n-2&&road(x,z)||cars&&hitCar(x,z))return false}return true}
+function clearLine(a,b,cars){const ra=road(...a)&&road(...b);const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15);for(let i=0;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n);if(high(x,z)===null||!ra&&i>2&&i<n-2&&road(x,z)||cars&&hitCar(x,z,.25))return false}return true}
 function route(a,b,cars){                                            // A* 找路，再拉直
- a=near(...a);b=near(...b);const in0=cars?hitCar(...a):0,s=cell(...a),e=cell(...b),W=grid.w,R=grid.R||(grid.R=Uint8Array.from(grid.d,(_,i)=>road(...mid(i))?1:0)),g=new Float64Array(grid.d.length).fill(1e9),done=new Uint8Array(grid.d.length),from=new Int32Array(grid.d.length).fill(-1),heap=[[0,s]];g[s]=0;const ex=e%W,ey=Math.floor(e/W);
+ a=near(...a);b=near(...b);const in0=cars?hitCar(...a,.3):0,s=cell(...a),e=cell(...b),W=grid.w,R=grid.R||(grid.R=Uint8Array.from(grid.d,(_,i)=>road(...mid(i))?1:0)),g=new Float64Array(grid.d.length).fill(1e9),done=new Uint8Array(grid.d.length),from=new Int32Array(grid.d.length).fill(-1),heap=[[0,s]];g[s]=0;const ex=e%W,ey=Math.floor(e/W);
  while(heap.length){const[,i]=heap[0],l=heap.pop();if(heap.length){let k=0;heap[0]=l;for(;;){let c=2*k+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=l[0])break;heap[k]=heap[c];k=c}heap[k]=l}
   if(done[i])continue;done[i]=1;if(i===e)break;const cx=i%W,cy=Math.floor(i/W);
-  for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy,j=y*W+x;if(x<0||y<0||x>=W||y>=grid.h||grid.d[j]===-32768)continue;if(cars&&R[j]&&hitCar(...mid(j))>in0)continue;const n=g[i]+Math.hypot(dx,dy)*(R[j]?3:1)*(grid.d[j-1]===-32768||grid.d[j+1]===-32768||grid.d[j-W]===-32768||grid.d[j+W]===-32768?1.8:1);if(n<g[j]-1e-6){g[j]=n;from[j]=i;const f=[n+Math.hypot(x-ex,y-ey),j];let k=heap.push(f)-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=f[0])break;heap[k]=heap[u];k=u}heap[k]=f}}}
+  for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy,j=y*W+x;if(x<0||y<0||x>=W||y>=grid.h||grid.d[j]===-32768)continue;if(cars&&R[j]&&hitCar(...mid(j),.3)>in0)continue;const n=g[i]+Math.hypot(dx,dy)*(R[j]?3:1)*(grid.d[j-1]===-32768||grid.d[j+1]===-32768||grid.d[j-W]===-32768||grid.d[j+W]===-32768?1.8:1);if(n<g[j]-1e-6){g[j]=n;from[j]=i;const f=[n+Math.hypot(x-ex,y-ey),j];let k=heap.push(f)-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=f[0])break;heap[k]=heap[u];k=u}heap[k]=f}}}
  if(from[e]<0&&e!==s)return cars?route(a,b):[a,a];
  const p=[b];for(let i=from[e];i>=0&&i!==s;i=from[i])p.push(mid(i));p.push(a);p.reverse();
  const o=[p[0]];let k=0;while(k<p.length-1){let j=Math.min(p.length-1,k+90);while(j>k+1&&!clearLine(p[k],p[j],cars))j--;o.push(p[j]);k=j}return o}
@@ -182,20 +182,21 @@ addEventListener('keyup',e=>{const k=KEY[e.code];if(k)key[k]=0});
 addEventListener('blur',()=>{for(const k in key)if(k!=='t')key[k]=0});
 $('close').onclick=()=>{card(null);mark()};
 
-function hitCar(x,z){let m=0;for(const c of cars){if(!c.o.visible)continue;const a=c.o.rotation.y,dx=x-c.o.position.x,dz=z-c.o.position.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);m=Math.max(m,Math.min(c.L/2+.4-Math.abs(lx),c.W/2+.35-Math.abs(lz)))}return m}   // 陷進車子多深，0 是沒碰到
+function hitCar(x,z,pad=auto?.15:.37,only){let m=0;for(const c of cars){if(!c.o.visible||only&&c!==only)continue;const a=c.o.rotation.y,dx=x-c.o.position.x,dz=z-c.o.position.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);const u=Math.abs(lx)-c.L/2,v=Math.abs(lz)-c.W/2;m=Math.max(m,pad-(u>0&&v>0?Math.hypot(u,v):Math.max(u,v)))}return m}   // 離車身不到 pad 公尺時，差多少；0 是夠遠
 function move(dx,dz){
- const now=hitCar(me.x,me.z),ok=(x,z)=>high(x,z)!==null&&Math.abs(high(x,z)-(high(me.x,me.z)??high(x,z)))<.6&&hitCar(x,z)<=now;
+ const now=hitCar(me.x,me.z)+1e-4,ok=(x,z)=>high(x,z)!==null&&Math.abs(high(x,z)-(high(me.x,me.z)??high(x,z)))<.6&&hitCar(x,z)<=now;
  if(auto){if(hitCar(me.x+dx,me.z+dz)<=now){me.x+=dx;me.z+=dz;return}       // 自動走：路線已經避開障礙，只讓車子；讓太久就貼著車邊繞過去
-  if(auto.stuck<.8&&!auto.tight)return}
+  if(auto.jam<.6&&!auto.tight)return}
  if(ok(me.x+dx,me.z+dz)){me.x+=dx;me.z+=dz;return}
  const l=Math.hypot(dx,dz);                                       // 往兩側偏一點找得到路就滑過去
- for(const a of[.4,-.4,.8,-.8,1.2,-1.2]){const c=Math.cos(a),s=Math.sin(a),x=(dx*c-dz*s)*c,z=(dx*s+dz*c)*c;if(l&&ok(me.x+x,me.z+z)){me.x+=x;me.z+=z;return}}}
+ for(const a of auto?[.4,-.4,.8,-.8,1.2,-1.2,1.57,-1.57]:[.4,-.4,.8,-.8,1.2,-1.2]){const c=Math.cos(a),s=Math.sin(a),k=auto?1:c,x=(dx*c-dz*s)*k,z=(dx*s+dz*c)*k;if(l&&ok(me.x+x,me.z+z)){me.x+=x;me.z+=z;return}}}
 
 const look=(a,dt)=>clamp(a,-1.55*dt,1.55*dt);
 // 自動走要過馬路或走橋時：先把那一段訂下來，外面的車停在兩頭等，人等裡面的車開走才下去
 const PX=x=>x/U-1.45;
 function ahead(){const p=auto.path;let s=0,a=[me.x,me.z],run=null;if(road(...a))run={s:0,x0:PX(a[0]),x1:PX(a[0])};
  for(let k=auto.k;k<p.length;k++){const b=p[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/.3));for(let i=1;i<=n;i++){const x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n),on=road(x,z);if(on&&!run)run={s:s+l*i/n,x0:PX(x),x1:PX(x)};if(run&&!on)return run;if(on){run.x0=Math.min(run.x0,PX(x));run.x1=Math.max(run.x1,PX(x))}else if(s+l*i/n>6)return null}s+=l;a=b}return run}
+const side=()=>touch&&auto.s.k&&low()?.27:0;
 const inside=r=>cars.some(c=>c.o.visible&&c.x+(c.L/2+.4)/U>r.x0&&c.x-(c.L/2+.4)/U<r.x1);
 function walk(dt,t){
  let f=(key.f?1:0)-(key.b?1:0)-joy.dy,s=(key.r?1:0)-(key.l?1:0)+joy.dx,l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
@@ -205,10 +206,12 @@ function walk(dt,t){
   const p=auto.path;let q=p[auto.k];auto.free=Math.max(0,(auto.free||0)-dt);const run=auto.run=ahead(),hold=run&&run.s>.15&&run.s<1.5&&(auto.held=(auto.held||0)+dt)<9&&inside(run);if(!run)auto.held=0;
   if(q){let dx=q[0]-me.x,dz=q[1]-me.z,d=Math.hypot(dx,dz);const last=auto.k===p.length-1;
    if(d<(last?.12:auto.tight?.15:.3))auto.k++;
-   else{const lk=last&&d<3?turn(Math.atan2(-(auto.look.x-me.x),-(auto.look.z-me.z))):Math.atan2(-dx,-dz),er=turn(lk-me.yaw);auto.sp=mix(auto.sp,(hold?0:auto.v)*(last?clamp(d/2.2,.25,1):1)*(auto.free?1:clamp(1.5-Math.abs(er)*.6,.25,1)),1-Math.exp(-dt*(hold?9:3)));vx=dx/d*auto.sp;vz=dz/d*auto.sp;if(!auto.free){me.yaw+=look(er*(1-Math.exp(-dt*2.6)),dt);me.pitch+=(0-me.pitch)*(1-Math.exp(-dt*2))}}
-   auto.stuck=(Math.hypot(me.x-(auto.px??1e9),me.z-(auto.pz??0))<.2*dt&&!hold)?(auto.stuck||0)+dt:0;auto.px=me.x;auto.pz=me.z;if(auto.stuck>2.5){auto.path=route([me.x,me.z],p[p.length-1],true);auto.k=1;auto.stuck=0;auto.tight=true}}
+   else{const lk=last&&d<3?turn(Math.atan2(-(auto.look.x-me.x),-(auto.look.z-me.z))-side()):Math.atan2(-dx,-dz),er=turn(lk-me.yaw);auto.sp=mix(auto.sp,(hold?0:auto.v)*(last?clamp(d/2.2,.25,1):1)*(auto.free?1:clamp(1.5-Math.abs(er)*.6,.25,1)),1-Math.exp(-dt*(hold?9:3)));vx=dx/d*auto.sp;vz=dz/d*auto.sp;if(!auto.free){me.yaw+=look(er*(1-Math.exp(-dt*2.6)),dt);me.pitch+=(0-me.pitch)*(1-Math.exp(-dt*2))}}
+   // 1.2 秒內沒離開原地 0.6 公尺，就當作被車擋住：重找路；再擋超過 5 秒，就請那台車先離開
+   if(hold||Math.hypot(me.x-(auto.px??1e9),me.z-(auto.pz??0))>.6){auto.px=me.x;auto.pz=me.z;auto.jam=0;auto.try=1}
+   else if((auto.jam+=dt)>1.2*auto.try){auto.path=route([me.x,me.z],p[p.length-1],true);auto.k=1;auto.tight=true;if(++auto.try>4)for(const c of cars)if(c.o.visible&&hitCar(me.x,me.z,.8,c))c.go=true}}
   else if(auto.tap){auto=null;mark()}
-  else{const dx=auto.look.x-me.x,dz=auto.look.z-me.z,dyw=turn(Math.atan2(-dx,-dz)-me.yaw),pt=Math.atan2(auto.look.y-me.y,Math.hypot(dx,dz));
+  else{const dx=auto.look.x-me.x,dz=auto.look.z-me.z,dyw=turn(Math.atan2(-dx,-dz)-side()-me.yaw),pt=Math.atan2(auto.look.y-me.y,Math.hypot(dx,dz));
    if(!auto.free){me.yaw+=look(dyw*(1-Math.exp(-dt*3)),dt);me.pitch+=(pt-me.pitch)*(1-Math.exp(-dt*3))}
    if(!wait){wait=t;if(auto.s.k)card(auto.s);mark()}
    const hold=auto.s.k?(auto.i===3?8:6.5):4.5;
@@ -216,6 +219,7 @@ function walk(dt,t){
  }else{const v=key.run?6:3.6,c=Math.cos(me.yaw),n=Math.sin(me.yaw);vx=(-n*f+c*s)*v;vz=(-c*f-n*s)*v}
  const e=1-Math.exp(-dt*10);me.vx=mix(me.vx,vx,e);me.vz=mix(me.vz,vz,e);const sp=Math.hypot(me.vx,me.vz);
  if(sp>.02)move(me.vx*dt,me.vz*dt);
+ if(!auto&&high(me.x,me.z)===null){const n=near(me.x,me.z),d=Math.hypot(n[0]-me.x,n[1]-me.z),k=Math.min(1,2.5*dt/d);me.x+=(n[0]-me.x)*k;me.z+=(n[1]-me.z)*k}   // 停在不能站的地方就退回來
  me.step+=sp*dt;if(!auto&&me.step>14&&!walk.done){walk.done=true;$('tap').classList.add('off')}const g=(high(me.x,me.z)??me.g??0)+EYE;me.g=g-EYE;me.y+=(g-me.y)*(1-Math.exp(-dt*9));
  cam.position.set(me.x,me.y+(calm?0:Math.sin(me.step*4.2)*.018*Math.min(1,sp/2)),me.z);cam.rotation.set(me.pitch,me.yaw,0);
  // 自己走到牌子旁也會跳出說明；走開就收起來
@@ -243,7 +247,7 @@ function live(dt,t){
   if(mode==='walk'){const px=me.x/U-1.45,py=-me.z/U-3.35,off=Math.abs(py-yc(px)+.455*c.dir)*U-c.W/2,d=(px-c.x)*c.dir*U-c.L/2;if(off<.5&&d>-.6&&d<5||off<.1&&d>-c.L){c.held=(c.held||0)+dt;if(off<.1||c.held<2)room=d;else top=1.3}else c.held=0}   // 人只是站在路邊，等一下就慢慢開過去
   if(mode==='walk'&&auto&&auto.run){const r=auto.run,d=((c.dir>0?r.x0:r.x1)-c.x)*c.dir*U-c.L/2-.6;if(d>.45)room=Math.min(room,d)}
   gap=Math.min(gap,room);c.v=mix(c.v,top*clamp((gap-1.6)/3,0,1),1-Math.exp(-dt*(room<2.5?14:3.5)));c.x+=c.dir*Math.min(c.v*dt,Math.max(0,room-.5))/U;if(c.x*c.dir>15)c.x-=30*c.dir;
-  const x=clamp(c.x,-10.8,10.8),k=clamp((10.8-Math.abs(c.x))/.7,0,1);c.o.visible=k>.01;if(k>.01){c.o.position.copy(at(x,yc(x)-.455*c.dir,-.17));c.o.rotation.y=Math.atan(dy(x))+(c.dir<0?Math.PI:0);c.o.scale.setScalar(k)}}
+  const x=clamp(c.x,-10.8,10.8),k=clamp((10.8-Math.abs(c.x))/.7,0,1)*(c.f=clamp((c.f??1)+(c.go?-dt:dt)*2.5,0,1));if(c.go&&!c.f){c.go=false;c.x=Math.min(-13,...cars.filter(o=>o!==c&&o.dir===c.dir).map(o=>o.x*o.dir-3.6))*c.dir;window.GONE=(window.GONE||0)+1}c.o.visible=k>.01;if(k>.01){c.o.position.copy(at(x,yc(x)-.455*c.dir,-.17));c.o.rotation.y=Math.atan(dy(x))+(c.dir<0?Math.PI:0);c.o.scale.setScalar(k)}}
  const P=15,u=t%P,x=mix(34,-41,u/5.6);train.visible=u<5.6;if(train.visible){train.matrix.copy(RAIL).multiply(mt.makeTranslation(x*U,0,0));train.matrixWorldNeedsUpdate=true}
  [[4.44,-.12,3.72],[5.33,.03,2.86]].forEach((p,j)=>{for(let i=0;i<11;i++){const a=(t/4.4+i/11)%1,r=(.09+.29*a)*Math.min(1,(1-a)*4)*Math.min(1,a*12)*U;va.copy(at(p[0]+1.9*a,p[1]+.35*a+.06*Math.sin(i*2),p[2]+a**.6));smoke.setMatrixAt(j*11+i,mt.compose(va,qi,vb.setScalar(Math.max(.001,r))))}});smoke.instanceMatrix.needsUpdate=true;
  act(t);
