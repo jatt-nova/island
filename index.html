@@ -60,7 +60,7 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 #tip{position:absolute;left:50%;bottom:calc(190px + var(--b));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--deep);color:var(--cream);font-weight:700;font-size:15px;border-radius:11px;padding:9px 16px;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .5s}
 #tip.off{opacity:0}
 #fps{position:absolute;right:8px;bottom:calc(6px + var(--b));font:500 13px/1.4 ui-monospace,monospace;background:rgba(23,56,91,.8);color:#fff;padding:3px 8px;border-radius:6px;white-space:pre;z-index:4;pointer-events:none}
-</style>
+@media(max-width:559px){#top{grid-template-columns:1fr 1fr 1.22fr 1fr}#top #tour{grid-column:1/3}#top button[data-i="4"]{grid-column:3/5;grid-row:1;background:var(--orange);color:#fff;box-shadow:0 3px 0 #97400f}}</style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="小島 3D 場景"></canvas>
@@ -73,7 +73,7 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 <div id="card" class="off" role="status"><h2></h2><p></p><button id="close" aria-label="關閉說明">×</button></div>
 <div id="start">
  <h1>走進小島</h1>
- <p>用人的視角，走一趟環評現場。</p>
+ <p>用人的視角，走一趟環評現場。<br>走進傳送門，就到真實的案子。</p>
  <button id="go" disabled><i id="bar"></i><span id="msg">載入中</span></button>
  <small>紙雕示意場景，不代表實際案場</small>
 </div>
@@ -85,6 +85,7 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 function again(t){const b=document.getElementById('go'),m=document.getElementById('msg');m.textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=async()=>{b.disabled=true;m.textContent='重新載入中';const a=new AbortController(),w=setTimeout(()=>a.abort(),8000);try{const r=await fetch('walk.js?'+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;clearTimeout(w);location.reload()}catch(e){clearTimeout(w);again('還是連不上，等一下再按')}};window.FAILED=true}
 </script>
 <script src="lib.min.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="walk.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="walk.js?6c1cf1da" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="portal.js?6c1cf1da"></script>
 </body>
 </html>
