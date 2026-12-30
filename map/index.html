@@ -89,6 +89,7 @@ iframe,.scr{position:absolute;inset:0;width:100%;height:100%;border:0}
  #dc3{bottom:calc(76px + var(--b))}#dc3 .dice{width:60px;height:60px}#dc3 .cube{width:32px;height:32px}#dc3 .dice u{margin:.5px}#dc3 .dice i{padding:4px}
  #s3bar{flex-wrap:wrap;overflow:visible;right:calc(8px + var(--r));left:calc(8px + var(--l));gap:7px}#s3bar .b{padding:0 10px}#s3bar .sp1{flex-basis:100%;height:0}#toast{top:calc(172px + var(--t));font-size:15px}#act{bottom:calc(36px + var(--b));gap:6px;flex-wrap:nowrap}#act .b{padding:0 10px}#att{font-size:9.5px;right:14px}
 }
+@media(max-width:759px) and (orientation:landscape){#head{max-width:166px}#head h1{font-size:22px}#head p{font-size:12.5px}}
 #ld{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:20px;color:var(--blue)}#toisle{position:absolute;right:calc(14px + var(--r));top:calc(12px + var(--t));text-decoration:none;z-index:2;display:inline-flex;align-items:center}</style>
 </head>
 <body>
@@ -4755,7 +4756,7 @@ const WAY=[['基隆市',250,25.5,10,-7,'s'],['臺北市',234,31,-3,-10,'m'],['�
 const CASES=[{id:'sy',n:'三鶯線',c:['新北市','桃園市'],x:215.5,y:46,t:'捷運高架線 14.29 公里、12 座車站。用真實地形、河川和道路蓋出來，可以走路、開車、搭捷運，點空品車看環評書件公布的監測數據。',open:1},{id:'td',n:'臺東段',c:['臺東縣'],x:193,y:262,t:'臺 9 線花東縱谷。第二個案子，準備中。'}];
 let vb=[0,0,292,392],home=[4,-4,288,392],active=null,token=0,seen=new Set(load('tw')||[]),busy=false;
 const E=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
-function fit(b){const W=innerWidth,H=innerHeight,nar=W<760,op=!$('panel').classList.contains('off'),x0=nar?12:16,x1=W-(op&&!nar?424:nar?12:16),y0=nar?(op?10:104):12,y1=H-(op&&nar?H*.56+20:nar?92:14),s=Math.min((x1-x0)/(b[2]-b[0]),(y1-y0)/(b[3]-b[1])),w=W/s,h=H/s;return[(b[0]+b[2])/2-(x0+x1)/2/s,(b[1]+b[3])/2-(y0+y1)/2/s,w,h]}
+function fit(b){const W=innerWidth,H=innerHeight,nar=W<760,op=!$('panel').classList.contains('off'),x0=nar?12:16,x1=W-(op&&!nar?424:nar?12:16),y0=nar?(op?10:W<H?104:12):12,y1=H-(op&&nar?H*.56+20:nar&&W<H?92:14),s=Math.min((x1-x0)/(b[2]-b[0]),(y1-y0)/(b[3]-b[1])),w=W/s,h=H/s;return[(b[0]+b[2])/2-(x0+x1)/2/s,(b[1]+b[3])/2-(y0+y1)/2/s,w,h]}
 function setVb(v){vb=v;map.setAttribute('viewBox',v.map(k=>k.toFixed(2)).join(' '));const px=v[2]/innerWidth;map.style.setProperty('--k',clamp(px*1.36,.12,1.35).toFixed(3))}
 function zoomTo(b,ms=650){const a=vb,c=fit(b),t0=performance.now();cancelAnimationFrame(zoomTo.r);if(!ms)return setVb(c);const f=t=>{const k=ease(clamp((t-t0)/ms,0,1));setVb(a.map((v,i)=>v+(c[i]-v)*k));if(k<1)zoomTo.r=requestAnimationFrame(f)};zoomTo.r=requestAnimationFrame(f)}
 const boxOf={};

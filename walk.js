@@ -156,7 +156,7 @@ const st=$('stick'),knob=st.firstChild,home=()=>{st.style.left='92px';st.style.t
 addEventListener('resize',()=>{if(joy.id===null)home()});
 const tip=(s,ms=4200)=>{const e=$('tip');e.textContent=s;e.classList.remove('off');clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add('off'),ms)};
 function card(s,end){const c=$('card');if(!s){c.classList.add('off');shown=null;return}c.classList.toggle('end',!!end);c.querySelector('h2').textContent=s.k;c.querySelector('p').textContent=s.t||'';c.querySelector('p').hidden=!s.t;$('close').hidden=!!end;c.classList.remove('off');$('tip').classList.add('off');shown=s}
-function mark(){document.querySelectorAll('#top button[data-i]').forEach(b=>b.classList.toggle('on',!!auto&&auto.i===+b.dataset.i||shown===STOPS[+b.dataset.i]));$('tour').classList.toggle('on',tour>=0);document.body.classList.toggle('tour',tour>=0);$('tour').textContent=tour>=0?'停止導覽':'自動導覽'}
+function mark(){document.querySelectorAll('#top button[data-i]').forEach(b=>b.classList.toggle('on',!!auto&&auto.s===STOPS[+b.dataset.i]||shown===STOPS[+b.dataset.i]));$('tour').classList.toggle('on',tour>=0);document.body.classList.toggle('tour',tour>=0);$('tour').textContent=tour>=0?'停止導覽':'自動導覽'}
 function goto_(s,i,fast){const e=at(...s.stand),l=at(...s.look);card(null);auto={i,s,path:route([me.x,me.z],[e.x,e.z]),k:1,look:l,v:fast?5.2:3.4,sp:0};mark()}
 function stop(){auto=null;tour=-1;wait=0;mark()}
 const ray=new T.Raycaster();
