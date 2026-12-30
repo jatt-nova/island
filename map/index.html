@@ -4372,7 +4372,7 @@ let id=0;const keep=new Map();
 function draw(o){
  // o:{title,unit,type,cats|time,series:[{n,c,p:[值],d:[日期],line,dot}],std:[{v,n}],min}
  const S=o.series.map(s=>({...s,p:s.p.map(num)})),all=S.flatMap(s=>s.p.filter(Boolean).map(k=>k.v)).concat((o.std||[]).map(s=>s.v));if(!all.length)return'';
- const lo=o.min??0,st=nice((Math.max(...all)*1.04-lo)/3)||1,hi=lo+Math.ceil((Math.max(...all)*1.02-lo)/st)*st,y=v=>H-BT-(Math.max(lo,v)-lo)/(hi-lo)*(H-BT-TP),k=++id;let g='';
+ const lo=o.min??0,st=nice((Math.max(...all)*1.04-lo)/3)||1,hi=lo+Math.max(1,Math.ceil((Math.max(...all)*1.02-lo)/st))*st,y=v=>H-BT-(Math.max(lo,v)-lo)/(hi-lo)*(H-BT-TP),k=++id;let g='';
  for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gr${v===lo?' b':''}"/><text x="${L-5}" y="${y(v)+3.5}" class="tk" text-anchor="end">${fmt(v)}</text>`;
  const pts=[];let marks='',stds='',sl='';
  if(o.type==='bar'){const n=o.cats.length,bw=(W-L-R)/n,m=S.length,w=Math.min(22,(bw*.62-(m-1)*2)/m);
@@ -4829,7 +4829,7 @@ function county(n){if(busy)return;active=n;document.querySelectorAll('.cty').for
 function unzoom(){active=null;document.querySelectorAll('.cty.on').forEach(g=>g.classList.remove('on'));map.classList.remove('zoom');$('gsta').innerHTML='';$('head').hidden=false;zoomTo(home)}
 const tally=()=>$('dt1').innerHTML=`${WAY[token][0]}<br>走過 ${seen.size}／22`;
 // 往回五年的長條圖：最新一年到五年前
-const YL=()=>TW.years,yrs=(t,u,p,s)=>p.some(v=>v!=null)?CHART.draw({title:t,unit:u,type:'bar',cats:YL().map(y=>y+'年'),series:[{n:t,c:BL,p:p.map(v=>v==null?null:+v.toFixed(1))}],std:s}):'';
+const YL=()=>TW.years,yrs=(t,u,p,s)=>{if(!p.some(v=>v!=null))return'';const dg=Math.max(...p.map(v=>v||0))<1?2:1;return CHART.draw({title:t,unit:u,type:'bar',cats:YL().map(y=>y+'年'),series:[{n:t,c:BL,p:p.map(v=>v==null?null:+v.toFixed(dg))}],std:s})};
 const mon=()=>[...Array(12)].map((_,i)=>`2025-${String(i+1).padStart(2,'0')}-15`);
 function airSt(n){const a=TW.air.find(k=>k.n===n),Y5=yrs('PM2.5 每年平均','μg/m³',a.yr.PM25,[{v:12,n:'現行標準'}])+yrs('PM10 每年平均','μg/m³',a.yr.PM10,[{v:30,n:'現行標準'}])+yrs('臭氧每年平均','ppb',a.yr.O3)+yrs('二氧化氮每年平均','ppb',a.yr.NO2),q=(k,t,u,s)=>a[k]?CHART.draw({title:t,unit:u,type:'line',series:[{n:t,c:BL,p:a[k],d:mon(),month:1}],std:s}):'';panel(a.n+'測站',`環境部空氣品質監測站，${a.c}，${a.t}`,`<div class="tl"><div><b>${f1(a.PM25y)}<small>μg/m³</small></b><span>PM2.5 全年平均，114 年</span></div><div><b>${f1(a.PM10y)}<small>μg/m³</small></b><span>PM10 全年平均，114 年</span></div></div><h3>109 到 114 年</h3>`+Y5+'<h3>114 年每個月</h3>'+q('PM25','PM2.5 每月平均','μg/m³',[{v:12,n:'年平均標準'}])+q('PM10','PM10 每月平均','μg/m³',[{v:30,n:'年平均標準'}])+q('O3','臭氧每月平均','ppb')+q('NO2','二氧化氮每月平均','ppb')+CHART.table(['月','PM2.5','PM10','臭氧','二氧化氮'],[...Array(12)].map((_,i)=>[i+1,...['PM25','PM10','O3','NO2'].map(k=>a[k]&&a[k][i])]))+back(),backTo())}
 const STD={DO:[{v:4.5,n:'丙類下限'}],BOD:[{v:4,n:'丙類上限'}],NH3:[{v:.3,n:'丙類上限'}],SS:[{v:40,n:'丙類上限'}]},NM={DO:'溶氧',BOD:'生化需氧量',NH3:'氨氮',SS:'懸浮固體'};
