@@ -99,8 +99,8 @@ addEventListener('pointerdown',e=>{clearTimeout(bt);if(aimed(e))beam(e.clientX,e
 addEventListener('pointerup',e=>{if(on==='laser'&&e.pointerType!=='mouse'){clearTimeout(bt);bt=setTimeout(()=>beam.keep||beam(),900)}},{passive:true,capture:true});
 // 瞬間移動：藍色圓圈從中間打開，換好地方再收起來
 async function zap(text,job){const z=ms=>new Promise(r=>setTimeout(r,ms));zp.firstChild.textContent=text;zp.classList.add('on');await z(520);try{await job()}finally{await z(260);zp.classList.remove('on')}}
-// 3D 畫面只照框裡面的範圍，重畫一張 W×H 的大圖
-function snap(gl,S,cam,r,W,H){const pr=gl.getPixelRatio(),as=cam.aspect;cam.setViewOffset(innerWidth,innerHeight,r.x,r.y,r.w,r.h);gl.setPixelRatio(1);gl.setSize(W,H,false);gl.render(S,cam);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(gl.domElement,0,0);cam.clearViewOffset();cam.aspect=as;cam.updateProjectionMatrix();gl.setPixelRatio(pr);gl.setSize(innerWidth,innerHeight,false);gl.render(S,cam);return c}
+// 3D 畫面只照框裡面的範圍，重畫一張 W×H 的大圖。大小和倍率要一次設好，分兩次設中間會先放大到四倍，舊手機吃不消
+function snap(gl,S,cam,r,W,H){const pr=gl.getPixelRatio(),as=cam.aspect;cam.setViewOffset(innerWidth,innerHeight,r.x,r.y,r.w,r.h);gl.setDrawingBufferSize(W,H,1);gl.render(S,cam);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(gl.domElement,0,0);cam.clearViewOffset();cam.aspect=as;cam.updateProjectionMatrix();gl.setDrawingBufferSize(innerWidth,innerHeight,pr);gl.render(S,cam);return c}
 // 小島上用的小泡泡：指到什麼、按了做什麼
 let ak=null;function ask(x,y,h,p,L){unask();ak=el('div','gask',`<b>${h}</b><p>${p}</p>`+L.map((a,i)=>`<button class="${a.c||''}" data-i="${i}">${a.t}</button>`).join(''));const w=ak.offsetWidth,H=ak.offsetHeight,dn=y-H-18<130,sd=dn&&y+18+H>innerHeight-10;ak.style.left=(sd?x+24+w<=innerWidth-12?x+24:Math.max(12,x-24-w):Math.max(12,Math.min(innerWidth-w-12,x-w/2)))+'px';ak.style.top=(sd?Math.max(8,innerHeight-H-10):dn?y+18:y-H-18)+'px';let dn_=0;ak.onpointerdown=()=>{dn_=1};host.hush&&host.hush();ak.onclick=e=>{const b=e.target.closest('[data-i]');if(b&&(dn_||!e.detail)){const a=L[+b.dataset.i];unask(1);a.f()}}}
 function unask(keep){if(ak){ak.remove();ak=null}if(!keep){beam.keep=0;beam()}}
@@ -118,7 +118,7 @@ async function shoot(){frame();const r=rect(),W=1600,H=Math.round(W*r.h/r.w),L=h
  const blob=await new Promise(k=>c.toBlob(k,'image/jpeg',.93)),it={at:Date.now(),t,s:[L.c,L.note].filter(Boolean).join('　'),day,w:W,h:H+BAR,name:`${t.replace(/[\\/:*?"<>|\s]+/g,'_')}_${day.replace(/\//g,'')}.jpg`},th=document.createElement('canvas');th.width=320;th.height=Math.round(320*H/W);th.getContext('2d').drawImage(c,0,0,W,H,0,0,320,th.height);it.th=th.toDataURL('image/jpeg',.8);const kept=await PIC.add(it,blob);
  const Dd=G.filter(g=>!g.live&&!g.own),lvs=Dd.map(()=>xp('road')),lives=[...new Set(G.filter(g=>g.live).map(g=>g.n))],zoo=mem.get('zoo')||[],fresh=lives.filter(n=>!zoo.includes(n));if(fresh.length)mem.set('zoo',[...zoo,...fresh]);
  const got=Dd.length?`拍到路死：${Dd.map(g=>g.n).join('、')}。升到 ${level()} 級了！${picks()>0?'關掉照片，按「選道具」挑一樣':''}`:G.some(g=>g.own)?'這隻是自己開車撞到的，不算升級':fresh.length?`第一次拍到${fresh.join('、')}，蓋進集章本了`:'';
- look(it,blob,{got,kept});shoot.last=c;draw()}
+ look(it,blob,{got,kept});draw()}
 // ---------- 我的照片：拍過的都留在這台裝置的瀏覽器裡，不會傳出去；最多 60 張 ----------
 const PIC=(()=>{const MAX=60;let db=null,ram=[],n=0;
  const open=()=>db||(db=new Promise(ok=>{try{const q=indexedDB.open('photos',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'at'});q.result.createObjectStore('jpg')};q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}}));
@@ -131,7 +131,8 @@ const PIC=(()=>{const MAX=60;let db=null,ram=[],n=0;
   async del(at){ram=ram.filter(r=>r.it.at!==at);try{await run('readwrite',(m,j)=>{m.delete(at);j.delete(at)})}catch(e){}n=Math.max(0,n-1)}}})();
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,close=()=>{gf.hidden=true;gf.innerHTML='';if(close.u){const u=close.u;close.u=null;setTimeout(()=>URL.revokeObjectURL(u),6e4)}draw()};
 // 看一張。o.got：拍到什麼；o.kept：有沒有留在「我的照片」；o.back：從「我的照片」點進來的
-// iPhone 的網頁不能自己寫進相簿，最順的是跳出系統選單按「儲存影像」；長按照片也能存。Android 直接下載就會出現在相簿
+// iPhone 的網頁不能自己寫進相簿，最順的是跳出系統選單按「儲存影像」；長按照片也能存。Android 直接下載就會出現在相簿。
+// iPhone 上不要用 a[download]：Chrome 會把遊戲那一格換成圖片網址，只剩藍色底（12/31 錄影看到的）
 function look(it,blob,o={}){const file=new File([blob],it.name,{type:'image/jpeg'}),url=URL.createObjectURL(blob),can=!!(navigator.canShare&&navigator.canShare({files:[file]}))&&matchMedia('(pointer:coarse)').matches,clip=!can&&!IOS&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write;
  const how=IOS?can?'按「存進手機相簿」，再選「儲存影像」。長按照片也可以存。':'長按照片，就可以存進手機相簿。':'',keep=o.kept===true?'已經幫你留著，按「照片」就能再看。':o.kept===false?'這個瀏覽器不讓網頁留照片，離開就會不見，記得先存下來。':'';
  // 視窗還開著的時候，提示寫在視窗裡（畫面上方的提示會被視窗蓋住）
