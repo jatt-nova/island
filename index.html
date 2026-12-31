@@ -86,8 +86,8 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function again(t){const b=document.getElementById('go'),m=document.getElementById('msg');m.textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=async()=>{b.disabled=true;m.textContent='重新載入中';const a=new AbortController(),w=setTimeout(()=>a.abort(),8000);try{const r=await fetch('walk.js?'+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;clearTimeout(w);location.reload()}catch(e){clearTimeout(w);again('還是連不上，等一下再按')}};window.FAILED=true}
 </script>
 <script src="lib.min.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="gear.js?f149b62c" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="walk.js?89810b35" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="gear.js?628f64a2" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="walk.js?a4767d53" onerror="again('網路斷了，按這裡再試一次')"></script>
 <script>window.SEAT={u:"https://count.jatt-nova.workers.dev/public/",pub:1};window.REPORT="https://count.jatt-nova.workers.dev/public/report";// 人數名額：進來先拿位子，每 45 秒回報一次；關掉、斷線兩分鐘、十分鐘沒有動作就讓出來。
 // window.SEAT={u:網址開頭,pub:1 公開版}；公開版連不到主機時照常開放，不擋人。
 (()=>{const S=window.SEAT;if(!S)return;const IDLE=6e5;let last=Date.now(),hid=0,t=0,st='';

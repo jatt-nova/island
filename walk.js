@@ -317,7 +317,7 @@ addEventListener('visibilitychange',()=>{acc=cnt=0});
 
 // ---------- 裝備：這一頁每一樣能做什麼 ----------
 const startTour=()=>{tour=-1;wait=0;GEAR.unask();next()},APP=(()=>{try{return parent!==window&&parent.APP||null}catch(e){return null}})();
-GEAR.init({wait:1,toast:s=>tip(s,3600),change:k=>{if(k!=='tour'&&tour>=0){stop();card(null)}},
+GEAR.init({wait:1,toast:s=>tip(s,3600),hush:()=>$('tip').classList.add('off'),change:k=>{if(k!=='tour'&&tour>=0){stop();card(null)}},
  acts:k=>k==='tour'?(tour>=0?[{t:'‹',c:'s',n:'上一個',f:()=>{wait=0;tour=Math.max(-1,tour-2);next()}},{t:Math.min(tour+1,STOPS.length)+'／'+STOPS.length},{t:'›',c:'s',n:'下一個',f:()=>{wait=0;next()}},{t:'停止',c:'w',f:()=>{stop();card(null)}}]:[{t:'開始導覽',c:'o',f:startTour}])
   :k==='body'?[{t:'變大',c:'o',f:grow}]:k==='cam'?[{t:'拍照',c:'o',f:GEAR.shoot}]
   :[],
