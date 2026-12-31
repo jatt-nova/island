@@ -28,18 +28,10 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 #go:disabled{background:var(--deep);box-shadow:none;cursor:default;font-size:16px;font-weight:700}
 #bar{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue)}#go span{position:relative}
 #start small{margin-top:16px;font-size:13px;font-weight:700;color:var(--deep)}
-#top{position:absolute;top:calc(10px + var(--t));left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:0 calc(12px + var(--r)) 6px calc(12px + var(--l));scrollbar-width:none}
-#top::-webkit-scrollbar{display:none}
-#top button{flex:none;height:44px;padding:0 15px;border-radius:11px;background:var(--blue);color:var(--cream);font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--deep)}
-#top button.on{background:var(--cream);color:var(--deep)}
-#top #tour{background:var(--orange);color:#fff;box-shadow:0 3px 0 #97400f}#top #tour.on{background:#fff;color:#97400f}
-@media(min-width:760px){#top{justify-content:center}}
-@media(max-width:559px){#top{display:grid;grid-template-columns:1fr 1fr 1.22fr 1fr;gap:9px 6px;padding:0 10px 6px}#top button{padding:0;font-size:clamp(13px,3.9vw,15px);white-space:nowrap}#top #tour{grid-column:1/-1}}
 #card{position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translate(-50%,0);width:min(430px,calc(100% - 24px));background:var(--cream);border-radius:14px;padding:14px 48px 15px 18px;box-shadow:0 5px 0 #cdb68d,0 12px 30px rgba(23,56,91,.25);transition:transform .35s,opacity .35s;z-index:3}
 #card.off{transform:translate(-50%,130%);opacity:0;pointer-events:none}
-@media(pointer:coarse){#card{bottom:auto;top:calc(68px + var(--t))}#card.off{transform:translate(-50%,-60%)}}
-@media(pointer:coarse) and (max-width:559px){#card{top:calc(121px + var(--t))}}
-@media(pointer:coarse) and (orientation:landscape){#card{left:auto;right:calc(12px + var(--r));width:300px;transform:none}#card.off{transform:translate(0,-60%)}#tip{bottom:calc(24px + var(--b))}h1{font-size:52px}#go{height:52px}}
+@media(pointer:coarse){#card{bottom:auto;top:calc(134px + var(--t))}.tour #card{top:calc(64px + var(--t))}#card.off{transform:translate(-50%,-60%)}}
+@media(pointer:coarse) and (orientation:landscape){#card{left:auto;right:calc(12px + var(--r));width:300px;transform:none}#card.off{transform:translate(0,-60%)}#tip{top:calc(80px + var(--t))}h1{font-size:52px}#go{height:52px}}
 @media(orientation:landscape) and (max-height:519px){#start{align-items:flex-start;justify-content:center;text-align:left;padding:var(--t) 24px var(--b) calc(7vw + var(--l))}#start p{margin:8px 0 22px;font-size:17px}h1{font-size:52px}#start small{margin-top:14px}}
 #card h2{font-size:20px;font-weight:900;line-height:1.3;color:var(--blue)}
 #card p{font-size:16px;line-height:1.6;margin-top:3px}
@@ -52,19 +44,23 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 #stick b{position:absolute;left:0;right:0;text-align:center;font-size:15px;line-height:20px;opacity:.85}
 #stick b:nth-of-type(1){top:6px}#stick b:nth-of-type(2){bottom:6px}#stick b:nth-of-type(3),#stick b:nth-of-type(4){top:49px;right:auto;width:20px;left:9px}#stick b:nth-of-type(4){left:auto;right:9px}
 .say{position:absolute;pointer-events:none;opacity:.85;font-size:15px;line-height:22px;text-align:center;transition:opacity .8s;z-index:1}.say.off,.tour .say{opacity:0}
-#turn{right:calc(18px + var(--r));bottom:85px}#turn span{display:block}
-#tap{left:50%;bottom:216px;transform:translateX(-50%);white-space:nowrap}
+#turn{right:calc(18px + var(--r));bottom:262px}#turn span{display:block}
+#tap{left:50%;bottom:290px;transform:translateX(-50%);white-space:nowrap}
 #keys{left:calc(24px + var(--l));bottom:28px;display:grid;grid-template-columns:repeat(3,44px);gap:6px}
 #keys kbd{font:inherit;font-size:13px;line-height:17px;padding:4px 0;border:2px solid rgba(253,243,223,.75);border-radius:9px;background:rgba(253,243,223,.2)}#keys kbd:first-child{grid-column:2}#keys kbd:nth-child(2){grid-column:1}
-@media(orientation:landscape){#tap{bottom:64px}}@media(pointer:fine){#tap{bottom:auto;top:62%}#turn{bottom:34px}}
-#tip{position:absolute;left:50%;bottom:calc(190px + var(--b));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--deep);color:var(--cream);font-weight:700;font-size:15px;border-radius:11px;padding:9px 16px;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .5s}
+@media(orientation:landscape){#tap{bottom:64px}}@media(pointer:fine){#tap{bottom:auto;top:62%}#turn{bottom:34px;right:230px}}
+#tip{position:absolute;z-index:4;left:50%;top:calc(134px + var(--t));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--deep);color:var(--cream);font-weight:700;font-size:15px;border-radius:11px;padding:9px 16px;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .5s}
 #tip.off{opacity:0}
 #fps{position:absolute;right:8px;bottom:calc(6px + var(--b));font:500 13px/1.4 ui-monospace,monospace;background:rgba(23,56,91,.8);color:#fff;padding:3px 8px;border-radius:6px;white-space:pre;z-index:4;pointer-events:none}
-@media(max-width:559px){#top{grid-template-columns:1fr 1fr 1.22fr 1fr}#top #tour{grid-column:1/3}#top button[data-i="4"]{grid-column:3/5;grid-row:1;background:var(--orange);color:#fff;box-shadow:0 3px 0 #97400f}}</style>
+/* 變大、縮小時從兩邊飄進來的紙雲 */
+#cloud{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;display:grid;place-items:center;font-weight:900;font-size:22px;color:var(--blue);background:rgba(255,250,240,0);transition:background .4s}#cloud span{position:relative;z-index:1;opacity:0;transition:opacity .25s}#cloud i{position:absolute;width:86vmax;height:86vmax;border-radius:50%;background:#fffaf0;transition:transform .62s cubic-bezier(.4,.1,.3,1);transform:translate(var(--x),var(--y))}#cloud.on{background:#fffaf0;transition:background .3s .42s;pointer-events:auto}#cloud.on i{transform:translate(calc(var(--x)*.24),calc(var(--y)*.24))}#cloud.on span{opacity:1;transition-delay:.35s}
+/* 變大變小的效果：邊緣的速度線、身高數字 */
+#rush{position:absolute;inset:-12%;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;background:repeating-conic-gradient(from 0deg,rgba(255,252,244,0) 0 4deg,rgba(255,252,244,.85) 4.3deg 4.9deg,rgba(255,252,244,0) 5.2deg 11deg,rgba(255,252,244,.7) 11.2deg 11.6deg,rgba(255,252,244,0) 12deg 17deg);-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 100%);mask:radial-gradient(closest-side,transparent 60%,#000 100%)}#rush.on{opacity:1;animation:rush .45s steps(3) infinite}@keyframes rush{to{transform:rotate(8.5deg) scale(1.08)}}@media(prefers-reduced-motion:reduce){#rush{display:none}}
+#tall{position:absolute;left:50%;top:calc(14px + var(--t));transform:translateX(-50%);z-index:7;pointer-events:none;background:var(--deep);color:var(--cream);border-radius:13px;padding:7px 20px;font-weight:900;font-size:17px;line-height:1.4;white-space:nowrap;transition:opacity .3s;font-variant-numeric:tabular-nums}#tall b{font-size:27px;margin:0 5px}#tall.off{opacity:0}
+</style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="小島 3D 場景"></canvas>
-<div id="top" hidden></div>
 <div id="stick" class="hide"><i></i><b>前</b><b>後</b><b>左</b><b>右</b></div>
 <div id="keys" class="say off"><kbd>W<br>前</kbd><kbd>A<br>左</kbd><kbd>S<br>後</kbd><kbd>D<br>右</kbd></div>
 <div id="turn" class="say off"><span>↑</span><span>← 滑動轉頭 →</span><span>↓</span></div>
@@ -73,19 +69,42 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 <div id="card" class="off" role="status"><h2></h2><p></p><button id="close" aria-label="關閉說明">×</button></div>
 <div id="start">
  <h1>走進小島</h1>
- <p>用人的視角，走一趟環評現場。<br>走進傳送門，就到真實的案子。</p>
+ <p>用人的視角，走一趟環評現場。<br>按「變大」，就看得到整個台灣。</p>
  <button id="go" disabled><i id="bar"></i><span id="msg">載入中</span></button>
  <small>紙雕示意場景，不代表實際案場</small>
 </div>
 <div id="fps" hidden></div>
+<div id="rush"></div>
+<div id="tall" class="off">身高<b></b><span></span></div>
+<div id="cloud"><span>縮小中</span><i style="--x:-96vmax;--y:-30vmax"></i><i style="--x:96vmax;--y:-34vmax"></i><i style="--x:-92vmax;--y:40vmax"></i><i style="--x:94vmax;--y:36vmax"></i><i style="--x:0vmax;--y:-98vmax"></i><i style="--x:0vmax;--y:98vmax"></i></div>
 <script>
+if(window.DOWN||location.hash==='#down'){document.getElementById('cloud').classList.add('on');document.getElementById('start').style.visibility='hidden'}   // 從台灣全圖縮小回來：先蓋著雲，準備好才打開
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 // 字型另外抓，網路慢也不擋畫面；程式抓不到就給「再試一次」
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap';document.head.append(l)}
 // 重開之前先問問看網路通了沒，不通就留在這一頁
 function again(t){const b=document.getElementById('go'),m=document.getElementById('msg');m.textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=async()=>{b.disabled=true;m.textContent='重新載入中';const a=new AbortController(),w=setTimeout(()=>a.abort(),8000);try{const r=await fetch('walk.js?'+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;clearTimeout(w);location.reload()}catch(e){clearTimeout(w);again('還是連不上，等一下再按')}};window.FAILED=true}
 </script>
 <script src="lib.min.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="walk.js?96ae7fdd" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="portal.js?96ae7fdd"></script>
+<script src="gear.js?f149b62c" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="walk.js?89810b35" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script>window.SEAT={u:"https://count.jatt-nova.workers.dev/public/",pub:1};window.REPORT="https://count.jatt-nova.workers.dev/public/report";// 人數名額：進來先拿位子，每 45 秒回報一次；關掉、斷線兩分鐘、十分鐘沒有動作就讓出來。
+// window.SEAT={u:網址開頭,pub:1 公開版}；公開版連不到主機時照常開放，不擋人。
+(()=>{const S=window.SEAT;if(!S)return;const IDLE=6e5;let last=Date.now(),hid=0,t=0,st='';
+const get=()=>{try{return sessionStorage.getItem('seat')||''}catch(e){return''}},put=k=>{try{sessionStorage.setItem('seat',k)}catch(e){}};
+const box=document.createElement('div');box.id='seatfull';box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:#bce2ee;color:#17385b;font:700 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;text-align:center';
+const show=(h,p,b)=>{box.innerHTML='<div style="background:#fdf3df;border-radius:20px;box-shadow:0 6px 0 #cdb68d,0 14px 34px rgba(23,56,91,.25);padding:28px 26px;max-width:380px"><div style="font-size:24px;font-weight:900;line-height:1.4;color:#234f7d;text-wrap:balance">'+h+'</div><p style="margin:10px 0 20px;font-weight:500">'+p+'</p><button style="font:inherit;font-weight:900;font-size:19px;line-height:1;padding:16px 30px;border:0;border-radius:12px;background:#d9601f;color:#fff;box-shadow:0 4px 0 #97400f;cursor:pointer">'+b+'</button></div>';box.style.display='grid';box.hidden=false;(document.body||document.documentElement).append(box);box.querySelector('button').onclick=()=>{last=Date.now();enter()}},hide=()=>{box.hidden=true;box.style.display='none'};
+async function enter(){clearTimeout(t);const c=new AbortController(),z=setTimeout(()=>c.abort(),6000);let r=null;
+ try{r=await fetch(S.u+'enter',{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:get()}),signal:c.signal});if(r.status===200){const j=await r.json();j.k&&put(j.k)}}catch(e){r=null}clearTimeout(z);
+ if(r&&r.status===401&&!S.pub)return location.replace('/login');
+ if(r&&r.status===409){st='full';show('目前已達系統設定人數上限','等一下有人離開，就可以進來。','再試一次');return}
+ st='in';hide();t=setTimeout(beat,45e3)}
+function beat(){const f=document.getElementById('isle');if(f&&!f.seat){f.seat=1;try{watch(f.contentWindow)}catch(e){}}if(window.APP&&APP.trip||window.ISLE&&ISLE.state().tour>=0)last=Date.now();
+ if(document.hidden&&Date.now()-hid>11e4){st='away';return leave()}if(Date.now()-last>IDLE){leave();st='idle';show('太久沒有動作，先讓出位子了','按一下就可以回來。','回來');return}enter()}
+const leave=()=>{const b=JSON.stringify({k:get()});navigator.sendBeacon?navigator.sendBeacon(S.u+'leave',b):fetch(S.u+'leave',{method:'POST',body:b,keepalive:true}).catch(()=>{})};
+const watch=w=>{for(const e of['pointerdown','pointermove','keydown','wheel','touchstart'])w.addEventListener(e,()=>{last=Date.now()},{capture:true,passive:true})};watch(window);
+addEventListener('pagehide',leave);addEventListener('pageshow',e=>{e.persisted&&enter()});document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(st==='away')enter()});
+window.SEATS={enter,leave,beat,get st(){return st},idle(){last=0}};enter();setTimeout(()=>st==='in'&&enter(),4000)})();
+</script>
 </body>
 </html>
