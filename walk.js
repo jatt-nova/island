@@ -156,7 +156,7 @@ const key={},joy={id:null,x:0,y:0,dx:0,dy:0},eye={id:null,x:0,y:0};
 const st=$('stick'),knob=st.firstChild,home=()=>{st.style.left='92px';st.style.top=(innerHeight-118)+'px';knob.style.transform=''};
 addEventListener('resize',()=>{if(joy.id===null)home()});
 const tip=(s,ms=4200)=>{const e=$('tip');e.textContent=s;e.classList.remove('off');clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add('off'),ms)};
-function card(s,end){const c=$('card');if(!s){c.classList.add('off');shown=null;return}c.classList.toggle('end',!!end);c.querySelector('h2').textContent=s.k;c.querySelector('p').textContent=s.t||'';c.querySelector('p').hidden=!s.t;$('close').hidden=!!end;c.classList.remove('off');$('tip').classList.add('off');shown=s}
+function card(s,end){const c=$('card');if(!s){c.classList.add('off');shown=null;return}c.classList.toggle('end',!!end);c.querySelector('h2').textContent=s.k;c.querySelector('p').textContent=s.t||'';c.querySelector('p').hidden=!s.t;$('close').hidden=!!end;$('cnext').textContent=tour>=0&&tour<STOPS.length-1?`看完了，去下一站（${tour+1}／${STOPS.length}）`:'看完了，往前走';c.classList.remove('off');$('tip').classList.add('off');shown=s}
 function mark(){const on=tour>=0;document.body.classList.toggle('tour',on);document.body.classList.toggle('trip',on);GEAR.draw()}
 function goto_(s,i,fast){const e=at(...s.stand),l=at(...s.look);card(null);auto={i,s,path:route([me.x,me.z],[e.x,e.z]),k:1,look:l,v:fast?5.2:3.4,sp:0};mark()}
 function stop(){auto=null;tour=-1;wait=0;mark()}
@@ -183,7 +183,7 @@ const KEY={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLe
 addEventListener('keydown',e=>{const k=KEY[e.code];if(!k||mode!=='walk'||e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();key[k]=1;clearTimeout(key.t);key.t=setTimeout(()=>$('keys').classList.add('off'),2500);if(k!=='run'&&(auto||tour>=0))stop()});
 addEventListener('keyup',e=>{const k=KEY[e.code];if(k)key[k]=0});
 addEventListener('blur',()=>{for(const k in key)if(k!=='t')key[k]=0});
-$('close').onclick=()=>{card(null);mark()};
+$('close').onclick=()=>{card(null);mark()};$('cnext').onclick=()=>{if(tour>=0){wait=0;next()}};
 
 function hitCar(x,z,pad=auto?.15:.37,only){let m=0;for(const c of cars){if(!c.o.visible||only&&c!==only)continue;const a=c.o.rotation.y,dx=x-c.o.position.x,dz=z-c.o.position.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);const u=Math.abs(lx)-c.L/2,v=Math.abs(lz)-c.W/2;m=Math.max(m,pad-(u>0&&v>0?Math.hypot(u,v):Math.max(u,v)))}return m}   // 離車身不到 pad 公尺時，差多少；0 是夠遠
 function move(dx,dz){
@@ -217,8 +217,8 @@ function walk(dt,t){
   else{const dx=auto.look.x-me.x,dz=auto.look.z-me.z,dyw=turn(Math.atan2(-dx,-dz)-side()-me.yaw),pt=Math.atan2(auto.look.y-me.y,Math.hypot(dx,dz));
    if(!auto.free){me.yaw+=look(dyw*(1-Math.exp(-dt*3)),dt);me.pitch+=(pt-me.pitch)*(1-Math.exp(-dt*3))}
    if(!wait){wait=t;if(auto.s.k)card(auto.s);mark()}
-   const hold=auto.s.k?(auto.i===3?8:6.5):4.5;
-   if(tour>=0){if(t-wait>hold){wait=0;next()}}else if(t-wait>1.2){auto=null;wait=0;mark()}}
+   const hold=4.5;   // 有說明卡的站就停著，看完按下一站或關掉卡片才走
+   if(tour>=0){if(auto.s.k?shown!==auto.s:t-wait>hold){wait=0;next()}}else if(t-wait>1.2){auto=null;wait=0;mark()}}
  }else{const v=key.run?6:3.6,c=Math.cos(me.yaw),n=Math.sin(me.yaw);vx=(-n*f+c*s)*v;vz=(-c*f-n*s)*v}
  const e=1-Math.exp(-dt*10);me.vx=mix(me.vx,vx,e);me.vz=mix(me.vz,vz,e);const sp=Math.hypot(me.vx,me.vz);
  if(sp>.02)move(me.vx*dt,me.vz*dt);
