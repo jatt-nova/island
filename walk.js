@@ -151,7 +151,7 @@ function route(a,b,cars){                                            // A* 找�
 
 // ---------- 狀態與操作 ----------
 const me={x:0,z:0,y:1.55,yaw:0,pitch:0,vx:0,vz:0,step:0},EYE=1.58,start=[at(-1.19,-5.88).x,at(-1.19,-5.88).z];
-let mode='sky',fly=0,skyT=0,auto=null,tour=-1,wait=0,shown=null,bow=-9,armed=true,muted=false;
+let mode='sky',fly=0,skyT=0,auto=null,tour=-1,wait=0,shown=null,bow=-9,armed=true;
 const key={},joy={id:null,x:0,y:0,dx:0,dy:0},eye={id:null,x:0,y:0};
 const st=$('stick'),knob=st.firstChild,home=()=>{st.style.left='92px';st.style.top=(innerHeight-118)+'px';knob.style.transform=''};
 addEventListener('resize',()=>{if(joy.id===null)home()});
@@ -223,7 +223,7 @@ function walk(dt,t){
  const e=1-Math.exp(-dt*10);me.vx=mix(me.vx,vx,e);me.vz=mix(me.vz,vz,e);const sp=Math.hypot(me.vx,me.vz);
  if(sp>.02)move(me.vx*dt,me.vz*dt);
  if(!auto&&high(me.x,me.z)===null){const n=near(me.x,me.z),d=Math.hypot(n[0]-me.x,n[1]-me.z),k=Math.min(1,2.5*dt/d);me.x+=(n[0]-me.x)*k;me.z+=(n[1]-me.z)*k}   // 停在不能站的地方就退回來
- me.step+=sp*dt;if(!auto&&me.step>14&&!walk.done){walk.done=true;$('tap').classList.add('off')}const g=(high(me.x,me.z)??me.g??0)+EYE;me.g=g-EYE;me.y+=(g-me.y)*(1-Math.exp(-dt*9));
+ me.step+=sp*dt;SND.step(me.step,()=>road(me.x,me.z));if(!auto&&me.step>14&&!walk.done){walk.done=true;$('tap').classList.add('off')}const g=(high(me.x,me.z)??me.g??0)+EYE;me.g=g-EYE;me.y+=(g-me.y)*(1-Math.exp(-dt*9));
  cam.position.set(me.x,me.y+(calm?0:Math.sin(me.step*4.2)*.018*Math.min(1,sp/2)),me.z);cam.rotation.set(me.pitch,me.yaw,0);
  // 自己走到牌子旁也會跳出說明；走開就收起來
  if(!auto){const nr=STOPS.find(s=>{const p=at(...s.stand);return Math.hypot(p.x-me.x,p.z-me.z)<2.1});
@@ -236,11 +236,12 @@ function walk(dt,t){
  if(shown===THANKS&&t-bow>5){card(null);mark()}
 }
 const THANKS={k:'謝謝指教'},SAY=.4;
-let ac=null;
-function sound(){try{ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();ac.decodeAudioData(voiceData.slice(0),b=>voice=b,()=>{})}catch(e){}}
-const wake=()=>{if(ac&&ac.state!=='running'&&ac.resume)Promise.resolve(ac.resume()).catch(()=>{})};
-addEventListener('pointerdown',wake,true);addEventListener('touchend',wake,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
-function say(){if(!ac||!voice)return;wake();setTimeout(()=>{if(ac.state!=='running')return;const s=ac.createBufferSource();s.buffer=voice;s.connect(ac.destination);s.start()},SAY*1000)}
+// 聲音：環境音都在 sound.js 裡算出來，這裡只告訴它人在哪、附近有什麼；最後那句「謝謝指教」是錄好的
+const sound=()=>{SND.open();if(!voice)try{SND.ac.decodeAudioData(voiceData.slice(0),b=>voice=b,()=>{})}catch(e){}},say=()=>SND.say(voice,SAY);
+function heard(){const p=cam.position,hi=clamp((p.y-3)/70,0,1),rv=SND.hear(cam,-17,-.4,clamp(p.z,-26,12)),big=mode==='big',up=big?Math.sin(Math.PI*clamp(size_,0,1)):0;
+ return{sea:.34+.5*hi,seaPan:SND.hear(cam,-70,-5,25).p*.7,wind:.1+.5*hi+.5*up,brook:SND.far(rv.d,6)*.95,brookPan:rv.p,birds:{bulbul:8,sparrow:7,whiteye:6,barbet:3},birdGain:1-hi*.9,
+  cars:cars.filter(c=>c.o.visible).map(c=>({id:c,v:c.v*2.2,...SND.hear(cam,c.o.position.x,c.o.position.y+.5,c.o.position.z)})),
+  train:train.visible?(({d,p})=>({d:Math.max(4,d-14),p,v:20,k:26}))(SND.hear(cam,train.matrix.elements[12],train.matrix.elements[13],train.matrix.elements[14])):null}}
 
 // ---------- 變大、縮小：人原地長高，一邊往海裡退，低頭看著小島；長到最大就換到台灣全圖 ----------
 const TALL=300,GROW=calm?.6:4.4,MID=at(.3,-.6);let size_=0,dir=0,body=null,gone=false,g0=null,jolt=0,step_=-1;
@@ -263,8 +264,8 @@ function sizing(dt){size_=clamp(size_+dir*dt/GROW,0,1);const k=size_,[i,pk]=pop(
  const f=h/EYE;body.visible=k>.02;body.position.set(X,G+.04*f,Z);body.scale.setScalar(f);body.sh.material.opacity=.34*clamp(k*7,0,1);
  if(dir>0&&size_>.82&&!gone){gone=true;goBig()}
  if(dir<0&&size_<=0){body.visible=body.sky.visible=false;tall(0,false);$('rush').classList.remove('on');size();mode='walk';me.x=g0.x;me.z=g0.z;me.y=EYE;me.yaw=me.pitch=0;enter();mark()}}
-const goBig=()=>{if(window.parent!==window&&parent.growUp)return parent.growUp();const c=$('cloud');c.firstElementChild.textContent='變大中';c.classList.add('on');setTimeout(()=>location.href='map/#up',calm?200:760)};
-function land(){body=body||makeBody();mode='big';dir=-1;size_=1;$('rush').classList.add('on');g0={x:start[0],z:start[1],y:0,yaw:0,pitch:0};sizing(0);memo.set(1);addEventListener('pointerdown',()=>{if(!ac)sound()},{once:true,capture:true});setTimeout(()=>$('cloud').classList.remove('on'),160)}
+const goBig=()=>{SND.fade();if(window.parent!==window&&parent.growUp)return parent.growUp();const c=$('cloud');c.firstElementChild.textContent='變大中';c.classList.add('on');setTimeout(()=>location.href='map/#up',calm?200:760)};
+function land(){body=body||makeBody();mode='big';dir=-1;size_=1;$('rush').classList.add('on');g0={x:start[0],z:start[1],y:0,yaw:0,pitch:0};sizing(0);memo.set(1);sound();SND.show(true);setTimeout(()=>$('cloud').classList.remove('on'),160)}
 
 // ---------- 會動的東西 ----------
 const mt=new T.Matrix4(),qi=new T.Quaternion(),va=new V3(),vb=new V3();
@@ -294,7 +295,7 @@ const sky=t=>{const a=.18*Math.sin(t*.12),tall=innerWidth<innerHeight,R=tall?150
 const m4=new T.Matrix4(),qa=new T.Quaternion(),qb=new T.Quaternion();
 function overview(dt,t){const s=sky(t);cam.position.copy(s.p);cam.lookAt(s.l);if(low())cam.rotateOnWorldAxis(cam.up,.3);
  if(mode==='fly'){fly+=dt/3.4;const e=ease(clamp(fly,0,1)),B=new V3(start[0],EYE,start[1]),q=qa.copy(cam.quaternion);qb.setFromAxisAngle(new V3(0,1,0),0);const h=1-(1-e)**1.6;cam.position.lerpVectors(s.p,B,h);cam.position.y=mix(s.p.y,B.y,1-(1-e)**1.25);cam.quaternion.copy(q.slerp(qb,ease(clamp(e*1.1-.1,0,1))));if(fly>=1){mode='walk';me.x=start[0];me.z=start[1];me.y=EYE;me.yaw=me.pitch=0;enter()}}}
-function enter(){$('start').hidden=true;GEAR.show(true);if(touch){home();st.classList.remove('hide')}for(const k of touch?['turn','tap']:['keys','turn','tap'])$(k).classList.remove('off');if(!touch)$('turn').children[1].textContent='← 按住滑鼠轉頭 →';if(broke)tip('剛才中斷過，這次改用輕量畫面',5000);cv.focus({preventScroll:true})}
+function enter(){$('start').hidden=true;GEAR.show(true);SND.show(true);if(touch){home();st.classList.remove('hide')}for(const k of touch?['turn','tap']:['keys','turn','tap'])$(k).classList.remove('off');if(!touch)$('turn').children[1].textContent='← 按住滑鼠轉頭 →';if(broke)tip('剛才中斷過，這次改用輕量畫面',5000);cv.focus({preventScroll:true})}
 
 // ---------- 主迴圈：太慢就自動降解析度 ----------
 let last=0,acc=0,cnt=0,slow=0,trial=null,hold=0,pause=20,redo=false;const FP=$('fps');const showFps=()=>FP.hidden=location.hash!=='#fps';addEventListener('hashchange',showFps);showFps();
@@ -306,7 +307,7 @@ function pace(ms){
  else if(++slow>1&&PR>PMIN&&clock>hold){trial={pr:PR,ms};setPR(Math.max(PMIN,PR*.7))}}
 function frame(now){requestAnimationFrame(frame);const real=(now-last)/1000;last=now;if(lost)return;const dt=clamp(real,0,.05);clock+=dt;
  if(redo){redo=false;gl.setPixelRatio(PR);size()}
- live(dt,clock);mode==='walk'?walk(dt,clock):mode==='big'?sizing(dt):overview(dt,clock);gl.render(S,cam);
+ live(dt,clock);mode==='walk'?walk(dt,clock):mode==='big'?sizing(dt):overview(dt,clock);gl.render(S,cam);if(mode!=='sky')SND.tick(dt,heard);
  if(real<.5){acc+=real;cnt++}if(cnt===45){const ms=acc/45*1000;pace(ms);if(!FP.hidden)FP.textContent=`${Math.round(1000/ms)} 格/秒  解析度 ${PR.toFixed(2)}${lite?'  輕量':''}\n${gl.info.render.calls} 次繪圖  ${(gl.info.render.triangles/1000).toFixed(0)} 千面`;acc=cnt=0}}
 // 手機把 3D 畫面收走時：等它還回來接著走；還不回來就用輕量畫面重開
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;tip('畫面中斷，正在接回來',9000);setTimeout(()=>{if(!lost)return;if(lite)tip('畫面接不回來，請關掉這一頁再開一次',6e5);else{memo.set(1);location.reload()}},4000)});
@@ -317,6 +318,7 @@ addEventListener('visibilitychange',()=>{acc=cnt=0});
 
 // ---------- 裝備：這一頁每一樣能做什麼 ----------
 const startTour=()=>{tour=-1;wait=0;GEAR.unask();next()},APP=(()=>{try{return parent!==window&&parent.APP||null}catch(e){return null}})();
+SND.button(s=>tip(s,3400));
 GEAR.init({wait:1,toast:s=>tip(s,3600),hush:()=>$('tip').classList.add('off'),change:k=>{if(k!=='tour'&&tour>=0){stop();card(null)}},
  acts:k=>k==='tour'?(tour>=0?[{t:'‹',c:'s',n:'上一個',f:()=>{wait=0;tour=Math.max(-1,tour-2);next()}},{t:Math.min(tour+1,STOPS.length)+'／'+STOPS.length},{t:'›',c:'s',n:'下一個',f:()=>{wait=0;next()}},{t:'停止',c:'w',f:()=>{stop();card(null)}}]:[{t:'開始導覽',c:'o',f:startTour}])
   :k==='body'?[{t:'變大',c:'o',f:grow}]:k==='cam'?[{t:'拍照',c:'o',f:GEAR.shoot}]
@@ -331,7 +333,7 @@ $('go').onclick=()=>{if(mode!=='sky')return;sound();memo.set(1);mode='fly';$('st
 (async()=>{
  try{await load();if(document.fonts&&document.fonts.load)await Promise.race([document.fonts.load('900 132px "Noto Sans TC"',STOPS.map(s=>s.k).join('')),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
   build();if(gl.compileAsync)await Promise.race([gl.compileAsync(S,cam),new Promise(r=>setTimeout(r,3000))]);
-  warm();const b=$('go');b.disabled=false;$('bar').hidden=true;$('msg').textContent='走進去';if(DOWN){$('start').hidden=true;land()}requestAnimationFrame(n=>{last=n;frame(n)});window.READY=true;people().catch(e=>console.warn('人物沒載到',e))}
+  warm();const b=$('go');b.disabled=false;$('bar').hidden=true;$('msg').textContent='走進去';if(DOWN){$('start').hidden=true;land()}requestAnimationFrame(n=>{last=n;frame(n)});window.READY=true;SND.prep();people().catch(e=>console.warn('人物沒載到',e))}
  catch(e){console.error(e);again('載不進來，按這裡再試一次')}
 })();
 window.ISLE={trainAt:()=>train.visible?train.matrix.elements[12]/U:99,path:()=>auto&&auto.path.map(p=>[+(p[0]/U-1.45).toFixed(2),+(-p[1]/U-3.35).toFixed(2)]),step:dt=>{clock+=dt;live(dt,clock);walk(dt,clock)},ok:()=>high(me.x,me.z),tourGo:startTour,point,me,cars,gl,S,cam,lite,face,trio,grow,size:()=>size_,setBow:v=>bow=v,info:()=>gl.info,pr:()=>PR,pace,tapTo,isLost:()=>lost,goto:(i)=>goto_(i<4?STOPS[i]:END,i),state:()=>({mode,auto:!!auto,tour,shown:shown&&shown.k,x:+me.x.toFixed(2),z:+me.z.toFixed(2),yaw:+me.yaw.toFixed(2)}),aim:(a,l)=>{const p=at(...a),q=at(...l);me.x=p.x;me.z=p.z;me.y=(high(p.x,p.z)??0)+EYE;me.yaw=Math.atan2(-(q.x-p.x),-(q.z-p.z));me.pitch=Math.atan2(q.y-me.y,Math.hypot(q.x-p.x,q.z-p.z));return high(p.x,p.z)},put:(x,y,yaw,pitch=0)=>{const p=at(x,y);me.x=p.x;me.z=p.z;me.yaw=yaw;me.pitch=pitch}};
