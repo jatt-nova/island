@@ -49,7 +49,7 @@ h1{font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1.05;letter-spaci
 #tap{left:50%;bottom:290px;transform:translateX(-50%);white-space:nowrap}
 #keys{left:calc(24px + var(--l));bottom:28px;display:grid;grid-template-columns:repeat(3,44px);gap:6px}
 #keys kbd{font:inherit;font-size:13px;line-height:17px;padding:4px 0;border:2px solid rgba(253,243,223,.75);border-radius:9px;background:rgba(253,243,223,.2)}#keys kbd:first-child{grid-column:2}#keys kbd:nth-child(2){grid-column:1}
-@media(orientation:landscape){#tap{bottom:64px}}@media(pointer:fine){#tap{bottom:auto;top:62%}#turn{bottom:34px;right:230px}}
+@media(orientation:landscape){#tap{bottom:64px}}@media(max-height:519px) and (pointer:coarse){#turn{bottom:auto;top:calc(106px + var(--t));line-height:19px}}@media(pointer:fine){#tap{bottom:auto;top:62%}#turn{bottom:34px;right:230px}}
 #tip{position:absolute;z-index:4;left:50%;top:calc(134px + var(--t));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--deep);color:var(--cream);font-weight:700;font-size:15px;border-radius:11px;padding:9px 16px;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .5s}
 #tip.off{opacity:0}
 @media(pointer:coarse){body.tour #snd{top:auto;right:auto;left:calc(10px + var(--l));bottom:calc(10px + var(--b))}}
@@ -89,7 +89,7 @@ function again(t){const b=document.getElementById('go'),m=document.getElementByI
 </script>
 <script src="lib.min.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
 <script src="sound.js?11a61184"></script><script>window.SND=window.SND||new Proxy({},{get:()=>()=>0});SND.music("music.mp3?8f6ac5a0")</script>
-<script src="gear.js?880452ca" onerror="again('網路斷了，按這裡再試一次')"></script>
+<script src="gear.js?a239ae23" onerror="again('網路斷了，按這裡再試一次')"></script>
 <script src="walk.js?d50882e2" onerror="again('網路斷了，按這裡再試一次')"></script>
 <script>window.SEAT={u:"https://count.jatt-nova.workers.dev/public/",pub:1};window.REPORT="https://count.jatt-nova.workers.dev/public/report";// 人數名額：進來先拿位子，每 45 秒回報一次；關掉、斷線兩分鐘、十分鐘沒有動作就讓出來。
 // window.SEAT={u:網址開頭,pub:1 公開版}；公開版連不到主機時照常開放，不擋人。
