@@ -88,7 +88,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function again(t){const b=document.getElementById('go'),m=document.getElementById('msg');m.textContent=t;document.getElementById('bar').hidden=true;b.disabled=false;b.onclick=async()=>{b.disabled=true;m.textContent='重新載入中';const a=new AbortController(),w=setTimeout(()=>a.abort(),8000);try{const r=await fetch('walk.js?'+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;clearTimeout(w);location.reload()}catch(e){clearTimeout(w);again('還是連不上，等一下再按')}};window.FAILED=true}
 </script>
 <script src="lib.min.js?f76a6723" onerror="again('網路斷了，按這裡再試一次')"></script>
-<script src="sound.js?d1c9f00c"></script><script>window.SND=window.SND||new Proxy({},{get:()=>()=>0});SND.music("music.mp3?8f6ac5a0")</script>
+<script src="sound.js?11a61184"></script><script>window.SND=window.SND||new Proxy({},{get:()=>()=>0});SND.music("music.mp3?8f6ac5a0")</script>
 <script src="gear.js?e326852b" onerror="again('網路斷了，按這裡再試一次')"></script>
 <script src="walk.js?d50882e2" onerror="again('網路斷了，按這裡再試一次')"></script>
 <script>window.SEAT={u:"https://count.jatt-nova.workers.dev/public/",pub:1};window.REPORT="https://count.jatt-nova.workers.dev/public/report";// 人數名額：進來先拿位子，每 45 秒回報一次；關掉、斷線兩分鐘、十分鐘沒有動作就讓出來。
